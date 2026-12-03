@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O2 ORGANICS | Luxury Botanical Haircare, Skincare & Body Care</title>
+  <meta name="description" content="Discover O2 ORGANICS — thoughtfully crafted haircare, skincare and body care essentials designed to elevate your everyday self-care ritual." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23183D32'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-size='28' fill='%23C5A46D'%3EO%E2%82%82%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Cormorant Garamond (Luxury Editorial Serif) & Plus Jakarta Sans (Modern Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#183D32',
+              dark: '#102A22',
+              light: '#245446',
+            },
+            ivory: '#F8F6F0',
+            beige: '#E9E1D4',
+            gold: {
+              DEFAULT: '#C5A46D',
+              light: '#D8BE91',
+              dark: '#A88750',
+            },
+            charcoal: '#242424',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #F8F6F0;
+      color: #242424;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5A46D;
+      border-radius: 999px;
+    }
+
+    /* Smooth image zoom & luxury transitions */
+    .luxury-card-img {
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .group:hover .luxury-card-img {
+      transform: scale(1.06);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      accent-color: #183D32;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal antialiased selection:bg-forest selection:text-ivory">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- Main Application Root -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Slide-Over Drawers & Modals Root -->
+  <div id="overlay-root"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * O2 ORGANICS — CLIENT DEMONSTRATION D2C E-COMMERCE & ADMIN ARCHITECTURE
+     * Designed & Developed by NV Web Studio
+     * ============================================================================
+     */
+
+    const STORAGE_KEY = 'o2_organics_store_v1';
+    const ADMIN_PASSCODE = '2026';
+
+    // Curated High-Resolution Unsplash Luxury Beauty, Skincare & Botanical Photography
+    const CURATED_IMAGES = {
+      hero: 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=2000&q=85',
+      catHair: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=85',
+      catSkin: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&q=85',
+      catBody: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=85',
+      story: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=85',
+      p1: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85',
+      p1_alt: 'https://images.unsplash.com/photo-1617897903246-719242758050?auto=format&fit=crop&w=900&q=85',
+      p2: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=900&q=85',
+      p2_alt: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85',
+      p3: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=900&q=85',
+      p4: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=85',
+      p5: 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=900&q=85',
+      p6: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85',
+      p7: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=900&q=85',
+      p8: 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=85',
+      ig1: 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=700&q=80',
+      ig2: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=700&q=80',
+      ig3: 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=700&q=80',
+      ig4: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=700&q=80',
+      ig5: 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=700&q=80',
+    };
+
+    const FALLBACK_IMG = 'https://placehold.co/800x1000/E9E1D4/183D32?text=O2+ORGANICS';
+
+    // Default Seed State — Clearly identified as Demonstration Content with Zero Fabricated Analytics or Reviews
+    const DEFAULT_STATE = {
+      cms: {
+        announcement: 'Client Demonstration Storefront • Complimentary Standard Delivery on Orders Above ₹1,499',
+        heroHeadline: 'Beauty Inspired by Nature.',
+        heroSubheadline: 'Discover thoughtfully crafted haircare, skincare and body care essentials designed to elevate your everyday self-care ritual.',
+        storyHeading: 'Nature Meets Your Everyday Ritual.',
+        storyBody: 'At O2 ORGANICS, we believe self-care should feel effortless, inspiring and special. Explore our range of haircare, skincare and body care essentials created to bring a little more care into your everyday routine.',
+      },
+      products: [
+        {
+          id: 'prod-01',
+          name: 'Botanical Radiance Facial Elixir',
+          category: 'Skincare',
+          shortDesc: 'Lightweight daily facial oil concentrate designed for luminous skin hydration.',
+          description: 'Demonstration Product: A silky, fast-absorbing facial oil presentation formulated for modern daily skincare rituals. Housed in UV-protective amber glass with a precision pipette dispenser.',
+          usage: 'Warm 2–3 drops between fingertips and press gently onto cleansed, slightly damp skin morning and evening.',
+          price: 1850,
+          compareAtPrice: 2200,
+          stock: 28,
+          bestseller: true,
+          variants: [
+            { label: '30 ml', priceDelta: 0 },
+            { label: '50 ml', priceDelta: 650 },
+          ],
+          images: [CURATED_IMAGES.p1, CURATED_IMAGES.p1_alt],
+        },
+        {
+          id: 'prod-02',
+          name: 'Velvet Silk Revitalizing Hair Serum',
+          category: 'Haircare',
+          shortDesc: 'Featherlight smoothing elixir to tame frizz and enhance natural shine.',
+          description: 'Demonstration Product: Crafted to bring effortless manageability and a weightless satin finish to dry or damp strands without residue.',
+          usage: 'Dispense 1–2 pumps into palms, rub together, and smooth evenly through mid-lengths and ends.',
+          price: 1450,
+          compareAtPrice: 1750,
+          stock: 34,
+          bestseller: true,
+          variants: [
+            { label: '50 ml', priceDelta: 0 },
+            { label: '100 ml', priceDelta: 750 },
+          ],
+          images: [CURATED_IMAGES.p2, CURATED_IMAGES.p2_alt],
+        },
+        {
+          id: 'prod-03',
+          name: 'Dewdrop Hydrating Gel-Cream',
+          category: 'Skincare',
+          shortDesc: 'Cushioning daily moisture cream for balanced, supple skin comfort.',
+          description: 'Demonstration Product: An airy, plush moisture barrier cream engineered for effortless layering under daily sun protection or evening routines.',
+          usage: 'Apply an almond-sized amount evenly across face and neck after cleansing and toning.',
+          price: 1650,
+          compareAtPrice: null,
+          stock: 22,
+          bestseller: true,
+          variants: [
+            { label: '50 g', priceDelta: 0 },
+            { label: '100 g', priceDelta: 850 },
+          ],
+          images: [CURATED_IMAGES.p3, CURATED_IMAGES.p1],
+        },
+        {
+          id: 'prod-04',
+          name: 'Cashmere Embrace Body Emulsion',
+          category: 'Body Care',
+          shortDesc: 'Rich, fast-absorbing daily body lotion for velvety soft skin.',
+          description: 'Demonstration Product: A comforting body care emulsion designed to envelop skin in lasting moisture with an understated botanical aroma.',
+          usage: 'Massage generously over clean skin in circular motions, paying extra attention to dry areas.',
+          price: 1350,
+          compareAtPrice: 1600,
+          stock: 40,
+          bestseller: true,
+          variants: [
+            { label: '200 ml', priceDelta: 0 },
+            { label: '400 ml', priceDelta: 900 },
+          ],
+          images: [CURATED_IMAGES.p4, CURATED_IMAGES.p8],
+        },
+        {
+          id: 'prod-05',
+          name: 'Purifying Scalp & Root Balancing Tonic',
+          category: 'Haircare',
+          shortDesc: 'Refreshing leave-in scalp mist to invigorate and rebalance roots.',
+          description: 'Demonstration Product: A cooling, non-greasy scalp care mist created to refresh roots between washes and support a healthy scalp environment.',
+          usage: 'Part hair into sections, mist directly onto the scalp, and massage gently with fingertips.',
+          price: 1290,
+          compareAtPrice: null,
+          stock: 19,
+          bestseller: false,
+          variants: [
+            { label: '100 ml', priceDelta: 0 },
+          ],
+          images: [CURATED_IMAGES.p5, CURATED_IMAGES.p2],
+        },
+        {
+          id: 'prod-06',
+          name: 'Gentle Cloud Micellar Cleansing Gel',
+          category: 'Skincare',
+          shortDesc: 'pH-balanced low-foam cleanser that purifies without stripping moisture.',
+          description: 'Demonstration Product: A silky gel-to-milk facial wash formulated to lift away daily impurities while leaving skin calm and hydrated.',
+          usage: 'Massage onto damp face for 30–45 seconds, then rinse thoroughly with lukewarm water.',
+          price: 1150,
+          compareAtPrice: 1350,
+          stock: 31,
+          bestseller: false,
+          variants: [
+            { label: '150 ml', priceDelta: 0 },
+          ],
+          images: [CURATED_IMAGES.p6, CURATED_IMAGES.p3],
+        },
+        {
+          id: 'prod-07',
+          name: 'Nourishing Botanical Hair Masque',
+          category: 'Haircare',
+          shortDesc: 'Weekly deep-conditioning treatment for softness and resilience.',
+          description: 'Demonstration Product: An intensive weekly conditioning ritual crafted to restore smoothness, bounce, and luster to stressed hair.',
+          usage: 'Apply generously to damp hair after shampooing. Leave on for 10–15 minutes before rinsing.',
+          price: 1790,
+          compareAtPrice: 2100,
+          stock: 15,
+          bestseller: false,
+          variants: [
+            { label: '200 g', priceDelta: 0 },
+          ],
+          images: [CURATED_IMAGES.p7, CURATED_IMAGES.p2_alt],
+        },
+        {
+          id: 'prod-08',
+          name: 'Silken Aura Aromatic Body Polish',
+          category: 'Body Care',
+          shortDesc: 'Fine-grain exfoliating body scrub that buffs and polishes skin.',
+          description: 'Demonstration Product: A spa-inspired body exfoliator that gently refines skin texture and leaves behind a luminous, conditioned finish.',
+          usage: 'Apply to damp skin in the shower, buff gently in circular motions, and rinse clean.',
+          price: 1550,
+          compareAtPrice: null,
+          stock: 25,
+          bestseller: false,
+          variants: [
+            { label: '250 g', priceDelta: 0 },
+          ],
+          images: [CURATED_IMAGES.p8, CURATED_IMAGES.p4],
+        },
+      ],
+      discounts: [
+        { code: 'RITUAL10', percent: 10, active: true, description: '10% off your demonstration order' },
+        { code: 'WELCOME15', percent: 15, active: true, description: '15% introductory welcome privilege' },
+      ],
+      // Real orders array — starts empty so all KPI metrics in Admin are 100% genuine database-driven
+      orders: [],
+      // Reviews array — starts empty; customer submissions go to 'pending' until Admin approves
+      reviews: [],
+      newsletterSubscribers: [],
+    };
+
+    // Load or Initialize Persistent Store
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        console.warn('Storage quota or sandbox warning:', e);
+      }
+    }
+
+    let store = loadStore();
+
+    // Ephemeral UI / Session State
+    let ui = {
+      route: window.location.hash === '#admin' ? 'admin' : 'home', // 'home' | 'shop' | 'product' | 'story' | 'checkout' | 'confirmation' | 'tracking' | 'contact' | 'admin'
+      selectedCategory: 'All',
+      searchQuery: '',
+      maxPriceFilter: 5000,
+      sortBy: 'featured',
+      activeProductId: null,
+      activeGalleryIdx: 0,
+      selectedVariantIdx: 0,
+      pdpQty: 1,
+      pdpTab: 'overview',
+      cart: [], // [{ productId, variantLabel, qty }]
+      wishlist: [], // [productId]
+      appliedPromo: null, // discount code string
+      lastPlacedOrder: null,
+      trackingSearchId: '',
+      // Drawers & Modals
+      cartOpen: false,
+      wishlistOpen: false,
+      searchOpen: false,
+      mobileMenuOpen: false,
+      quickViewProductId: null,
+      policyModal: null, // { title, content }
+      socialModalOpen: false,
+      adminLoginModalOpen: false,
+      // Admin State
+      adminAuthenticated: sessionStorage.getItem('o2_admin_auth') === 'true',
+      adminTab: 'overview', // 'overview' | 'products' | 'orders' | 'customers' | 'discounts' | 'reviews' | 'cms'
+      editingProduct: null, // null or product object (or 'new')
+      selectedOrderModal: null,
+    };
+
+    // Currency Formatter (INR ₹)
+    function formatINR(amount) {
+      return '₹' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    // Toast Notification Helper (Replaces alert())
+    function showToast(message, type = 'forest') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-900 text-ivory' : 'bg-forest text-ivory border border-gold/40';
+      el.className = `${bg} px-5 py-3.5 rounded-xl shadow-2xl text-xs sm:text-sm tracking-wide flex items-center gap-3 animate-fade-up pointer-events-auto max-w-sm`;
+      el.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Navigation Controller
+    function navigate(route, params = {}) {
+      ui.route = route;
+      ui.mobileMenuOpen = false;
+      ui.searchOpen = false;
+      ui.quickViewProductId = null;
+
+      if (params.category !== undefined) {
+        ui.selectedCategory = params.category;
+      }
+      if (params.productId !== undefined) {
+        ui.activeProductId = params.productId;
+        ui.activeGalleryIdx = 0;
+        ui.selectedVariantIdx = 0;
+        ui.pdpQty = 1;
+        ui.pdpTab = 'overview';
+      }
+      if (route === 'admin') {
+        window.history.replaceState(null, '', '#admin');
+      } else if (window.location.hash === '#admin') {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    // Product Price Helper with Variant
+    function getProductPrice(product, variantIdx = 0) {
+      const variant = product.variants && product.variants[variantIdx] ? product.variants[variantIdx] : { priceDelta: 0 };
+      return Number(product.price) + Number(variant.priceDelta || 0);
+    }
+
+    // Approved Reviews Helper
+    function getApprovedReviews(productId) {
+      return store.reviews.filter(r => r.productId === productId && r.status === 'approved');
+    }
+
+    // Cart Operations
+    function addToCart(productId, variantLabel = null, qty = 1, openDrawer = true) {
+      const product = store.products.find(p => p.id === productId);
+      if (!product) return;
+      if (product.stock <= 0) {
+        showToast('This demonstration item is currently out of stock.', 'error');
+        return;
+      }
+      const vLabel = variantLabel || (product.variants && product.variants[0] ? product.variants[0].label : 'Standard');
+      const existing = ui.cart.find(item => item.productId === productId && item.variantLabel === vLabel);
+      if (existing) {
+        existing.qty = Math.min(product.stock, existing.qty + qty);
+      } else {
+        ui.cart.push({ productId, variantLabel: vLabel, qty: Math.min(product.stock, qty) });
+      }
+      if (openDrawer) ui.cartOpen = true;
+      showToast(`Added "${product.name}" to your bag.`);
+      render();
+    }
+
+    function updateCartQty(index, delta) {
+      const item = ui.cart[index];
+      if (!item) return;
+      const product = store.products.find(p => p.id === item.productId);
+      const maxStock = product ? product.stock : 99;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        ui.cart.splice(index, 1);
+      } else if (nextQty <= maxStock) {
+        item.qty = nextQty;
+      } else {
+        showToast(`Maximum available demo stock (${maxStock}) reached.`);
+      }
+      render();
+    }
+
+    function removeFromCart(index) {
+      ui.cart.splice(index, 1);
+      render();
+    }
+
+    function toggleWishlist(productId) {
+      const idx = ui.wishlist.indexOf(productId);
+      const product = store.products.find(p => p.id === productId);
+      if (idx > -1) {
+        ui.wishlist.splice(idx, 1);
+        showToast(`Removed from saved rituals.`);
+      } else {
+        ui.wishlist.push(productId);
+        showToast(`Saved "${product ? product.name : 'item'}" to your wishlist.`);
+      }
+      render();
+    }
+
+    function getCartTotals() {
+      let subtotal = 0;
+      let itemCount = 0;
+      ui.cart.forEach(item => {
+        const prod = store.products.find(p => p.id === item.productId);
+        if (prod) {
+          const vIdx = prod.variants ? Math.max(0, prod.variants.findIndex(v => v.label === item.variantLabel)) : 0;
+          const unitPrice = getProductPrice(prod, vIdx);
+          subtotal += unitPrice * item.qty;
+          itemCount += item.qty;
+        }
+      });
+
+      let discountAmount = 0;
+      let discountObj = null;
+      if (ui.appliedPromo) {
+        discountObj = store.discounts.find(d => d.code.toUpperCase() === ui.appliedPromo.toUpperCase() && d.active);
+        if (discountObj) {
+          discountAmount = Math.round((subtotal * discountObj.percent) / 100);
+        } else {
+          ui.appliedPromo = null;
+        }
+      }
+
+      const afterDiscount = Math.max(0, subtotal - discountAmount);
+      const shipping = afterDiscount === 0 ? 0 : (afterDiscount >= 1499 ? 0 : 99);
+      const total = afterDiscount + shipping;
+
+      return { subtotal, discountAmount, discountObj, shipping, total, itemCount };
+    }
+
+    // SVG Icons Library (Minimal, Luxury Editorial Line Art)
+    const ICONS = {
+      search: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>`,
+      heart: (filled = false) => `<svg class="w-5 h-5 ${filled ? 'fill-forest text-forest' : ''}" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>`,
+      bag: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>`,
+      package: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>`,
+      menu: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5"/></svg>`,
+      close: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
+      arrowRight: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>`,
+      eye: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+      star: `<svg class="w-3.5 h-3.5 fill-gold text-gold" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`,
+      // 4 Brand Pillar Custom Icons
+      formulation: `<svg class="w-8 h-8 text-forest" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 32 32"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4h8M14 4v6.5L7.5 22.5A3 3 0 0010.1 27h11.8a3 3 0 002.6-4.5L18 10.5V4"/><path stroke-linecap="round" d="M9.5 19h13"/></svg>`,
+      selfcare: `<svg class="w-8 h-8 text-forest" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 32 32"><path stroke-linecap="round" stroke-linejoin="round" d="M16 5c-4 5-8 8.5-8 13.5a8 8 0 0016 0C24 13.5 20 10 16 5z"/><path stroke-linecap="round" d="M13 20a3.5 3.5 0 003 2.5"/></svg>`,
+      wellness: `<svg class="w-8 h-8 text-forest" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 9c-2.5 3-2.5 11 0 14 2.5-3 2.5-11 0-14z"/><path stroke-linecap="round" d="M9 16h14"/></svg>`,
+      routine: `<svg class="w-8 h-8 text-forest" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 32 32"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/><path stroke-linecap="round" d="M23 5v4M21 7h4"/></svg>`,
+    };
+
+    // Distinctive Text-Based Luxury Brand Logo Component
+    function renderLogo(light = false, size = 'md') {
+      const textColor = light ? 'text-ivory' : 'text-forest';
+      const subColor = light ? 'text-gold-light' : 'text-gold-dark';
+      const mainSize = size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-[26px]';
+      return `
+        <button onclick="navigate('home')" class="inline-flex items-baseline gap-2.5 text-left group focus:outline-none" aria-label="O2 ORGANICS Home">
+          <span class="font-serif ${mainSize} font-semibold tracking-[0.14em] ${textColor} leading-none">
+            O<sub class="text-[0.65em] font-medium ${subColor} ml-0.5">2</sub>
+          </span>
+          <span class="h-4 w-[1px] bg-gold/50 self-center"></span>
+          <span class="font-serif ${size === 'lg' ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'} font-medium tracking-[0.32em] ${textColor} uppercase leading-none">
+            ORGANICS
+          </span>
+        </button>
+      `;
+    }
+
+    // Storefront Header & Announcement Bar
+    function renderHeader() {
+      const { itemCount } = getCartTotals();
+      const wishCount = ui.wishlist.length;
+
+      return `
+        <header class="sticky top-0 z-40 w-full transition-all duration-300">
+          <!-- Editorial Announcement Bar -->
+          <div class="bg-forest text-ivory text-[11px] sm:text-xs tracking-[0.16em] uppercase py-2.5 px-4 text-center border-b border-gold/20">
+            <span class="text-gold mr-2">✦</span>${store.cms.announcement}
+          </div>
+
+          <!-- Glassmorphic Main Navigation -->
+          <nav class="bg-ivory/90 backdrop-blur-md border-b border-beige/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-18 sm:h-20 flex items-center justify-between gap-4">
+              
+              <!-- Left: Mobile Menu Trigger + Desktop Nav Links -->
+              <div class="flex items-center gap-6 lg:gap-8">
+                <button onclick="ui.mobileMenuOpen = !ui.mobileMenuOpen; render();" class="lg:hidden p-2 -ml-2 text-forest hover:text-gold transition" aria-label="Toggle Navigation">
+                  ${ui.mobileMenuOpen ? ICONS.close : ICONS.menu}
+                </button>
+
+                <div class="hidden lg:flex items-center gap-7 text-xs tracking-[0.18em] uppercase font-medium text-charcoal/85">
+                  <button onclick="navigate('shop', { category: 'All' })" class="hover:text-forest transition py-1 border-b border-transparent ${ui.route === 'shop' && ui.selectedCategory === 'All' ? 'border-gold text-forest' : ''}">Shop All</button>
+                  <button onclick="navigate('shop', { category: 'Haircare' })" class="hover:text-forest transition py-1 border-b border-transparent ${ui.route === 'shop' && ui.selectedCategory === 'Haircare' ? 'border-gold text-forest' : ''}">Haircare</button>
+                  <button onclick="navigate('shop', { category: 'Skincare' })" class="hover:text-forest transition py-1 border-b border-transparent ${ui.route === 'shop' && ui.selectedCategory === 'Skincare' ? 'border-gold text-forest' : ''}">Skincare</button>
+                  <button onclick="navigate('shop', { category: 'Body Care' })" class="hover:text-forest transition py-1 border-b border-transparent ${ui.route === 'shop' && ui.selectedCategory === 'Body Care' ? 'border-gold text-forest' : ''}">Body Care</button>
+                  <button onclick="navigate('story')" class="hover:text-forest transition py-1 border-b border-transparent ${ui.route === 'story' ? 'border-gold text-forest' : ''}">Our Story</button>
+                </div>
+              </div>
+
+              <!-- Center: Brand Identity Logo -->
+              <div class="flex-shrink-0">
+                ${renderLogo(false, 'md')}
+              </div>
+
+              <!-- Right: Utility Action Icons -->
+              <div class="flex items-center gap-1.5 sm:gap-3">
+                <button onclick="ui.searchOpen = true; render(); setTimeout(() => document.getElementById('global-search-input')?.focus(), 50);" class="p-2 text-charcoal hover:text-forest transition rounded-full hover:bg-beige/50" title="Search Products" aria-label="Search">
+                  ${ICONS.search}
+                </button>
+
+                <button onclick="navigate('tracking')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs tracking-[0.12em] uppercase text-charcoal/80 hover:text-forest transition rounded-full hover:bg-beige/50" title="Track Order">
+                  ${ICONS.package}
+                  <span class="hidden xl:inline">Track</span>
+                </button>
+
+                <button onclick="ui.wishlistOpen = true; render();" class="relative p-2 text-charcoal hover:text-forest transition rounded-full hover:bg-beige/50" title="Wishlist" aria-label="Wishlist">
+                  ${ICONS.heart(wishCount > 0)}
+                  ${wishCount > 0 ? `<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-gold text-forest text-[10px] font-semibold flex items-center justify-center">${wishCount}</span>` : ''}
+                </button>
+
+                <button onclick="ui.cartOpen = true; render();" class="relative p-2 text-charcoal hover:text-forest transition rounded-full hover:bg-beige/50 flex items-center gap-1.5" title="Shopping Bag" aria-label="Shopping Bag">
+                  ${ICONS.bag}
+                  <span class="w-5 h-5 rounded-full bg-forest text-ivory text-[10px] font-medium flex items-center justify-center">${itemCount}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Dropdown Drawer -->
+            ${ui.mobileMenuOpen ? `
+              <div class="lg:hidden bg-ivory border-t border-beige px-6 py-6 space-y-4 animate-fade-up">
+                <div class="flex flex-col space-y-3 text-sm tracking-[0.16em] uppercase font-medium text-forest">
+                  <button onclick="navigate('home')" class="text-left py-2 border-b border-beige/60">Home</button>
+                  <button onclick="navigate('shop', { category: 'All' })" class="text-left py-2 border-b border-beige/60">Shop All Essentials</button>
+                  <button onclick="navigate('shop', { category: 'Haircare' })" class="text-left py-2 border-b border-beige/60">Haircare</button>
+                  <button onclick="navigate('shop', { category: 'Skincare' })" class="text-left py-2 border-b border-beige/60">Skincare</button>
+                  <button onclick="navigate('shop', { category: 'Body Care' })" class="text-left py-2 border-b border-beige/60">Body Care</button>
+                  <button onclick="navigate('story')" class="text-left py-2 border-b border-beige/60">Our Story</button>
+                  <button onclick="navigate('tracking')" class="text-left py-2 border-b border-beige/60">Track Your Order</button>
+                  <button onclick="navigate('contact')" class="text-left py-2">Contact Us</button>
+                </div>
+              </div>
+            ` : ''}
+          </nav>
+        </header>
+      `;
+    }
+
+    // Reusable Luxury Product Card
+    function renderProductCard(product) {
+      const isWished = ui.wishlist.includes(product.id);
+      const approvedReviews = getApprovedReviews(product.id);
+      const avgRating = approvedReviews.length
+        ? (approvedReviews.reduce((acc, r) => acc + r.rating, 0) / approvedReviews.length).toFixed(1)
+        : null;
+      const discountPct = product.compareAtPrice && product.compareAtPrice > product.price
+        ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+        : null;
+
+      return `
+        <article class="group flex flex-col bg-white/70 border border-beige/90 rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:shadow-forest/5 hover:border-gold/50">
+          <!-- Image Container -->
+          <div class="relative aspect-[4/5] bg-beige/40 overflow-hidden cursor-pointer" onclick="navigate('product', { productId: '${product.id}' })">
+            <img
+              src="${product.images[0] || FALLBACK_IMG}"
+              onerror="this.src='${FALLBACK_IMG}'"
+              alt="${product.name}"
+              loading="lazy"
+              class="w-full h-full object-cover luxury-card-img"
+            />
+
+            <!-- Top Left Badges -->
+            <div class="absolute top-3.5 left-3.5 flex flex-col gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-ivory/95 backdrop-blur-sm text-forest text-[10px] font-medium tracking-[0.16em] uppercase border border-beige">
+                Demo Item
+              </span>
+              ${discountPct ? `
+                <span class="px-2.5 py-1 rounded-full bg-forest text-gold-light text-[10px] font-medium tracking-[0.14em] uppercase w-fit">
+                  Save ${discountPct}%
+                </span>
+              ` : ''}
+              ${product.stock <= 0 ? `
+                <span class="px-2.5 py-1 rounded-full bg-charcoal text-ivory text-[10px] tracking-[0.14em] uppercase w-fit">
+                  Out of Stock
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- Top Right Wishlist Button -->
+            <button
+              onclick="event.stopPropagation(); toggleWishlist('${product.id}')"
+              class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-ivory/90 backdrop-blur-sm flex items-center justify-center text-charcoal hover:text-forest hover:scale-105 transition shadow-sm"
+              aria-label="Save to Wishlist"
+            >
+              ${ICONS.heart(isWished)}
+            </button>
+
+            <!-- Hover Quick Action Bar -->
+            <div class="absolute inset-x-3 bottom-3 flex gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+              <button
+                onclick="event.stopPropagation(); ui.quickViewProductId = '${product.id}'; render();"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-ivory/95 backdrop-blur-md text-forest text-xs font-medium tracking-[0.12em] uppercase hover:bg-ivory transition flex items-center justify-center gap-1.5 shadow-md"
+              >
+                ${ICONS.eye}
+                <span>Quick View</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] tracking-[0.18em] uppercase text-gold-dark font-medium">${product.category}</span>
+                ${avgRating ? `
+                  <div class="flex items-center gap-1 text-xs text-charcoal font-medium">
+                    ${ICONS.star}
+                    <span>${avgRating}</span>
+                    <span class="text-charcoal/50">(${approvedReviews.length})</span>
+                  </div>
+                ` : `
+                  <span class="text-[11px] text-charcoal/45 italic">No verified reviews yet</span>
+                `}
+              </div>
+
+              <h3
+                onclick="navigate('product', { productId: '${product.id}' })"
+                class="font-serif text-xl sm:text-[22px] font-medium text-forest leading-snug cursor-pointer hover:text-gold-dark transition mb-2"
+              >
+                ${product.name}
+              </h3>
+
+              <p class="text-xs sm:text-[13px] text-charcoal/70 leading-relaxed line-clamp-2 mb-4">
+                ${product.shortDesc}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-beige/70 flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="text-base font-semibold text-forest">${formatINR(product.price)}</span>
+                ${product.compareAtPrice ? `<span class="text-xs text-charcoal/45 line-through">${formatINR(product.compareAtPrice)}</span>` : ''}
+              </div>
+
+              <button
+                onclick="addToCart('${product.id}')"
+                ${product.stock <= 0 ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-xl bg-forest text-ivory text-xs font-medium tracking-[0.14em] uppercase hover:bg-forest-dark disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm"
+              >
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ============================================================================
+    // 1. HOMEPAGE VIEW
+    // ============================================================================
+    function renderHomeView() {
+      const bestsellers = store.products.filter(p => p.bestseller).slice(0, 4);
+      const categories = [
+        {
+          title: 'HAIRCARE',
+          filter: 'Haircare',
+          tagline: 'Give your hair the care it deserves.',
+          img: CURATED_IMAGES.catHair,
+        },
+        {
+          title: 'SKINCARE',
+          filter: 'Skincare',
+          tagline: 'Discover your natural glow.',
+          img: CURATED_IMAGES.catSkin,
+        },
+        {
+          title: 'BODY CARE',
+          filter: 'Body Care',
+          tagline: 'Everyday care, elevated.',
+          img: CURATED_IMAGES.catBody,
+        },
+      ];
+
+      const pillars = [
+        {
+          icon: ICONS.formulation,
+          title: 'Thoughtful Formulations',
+          desc: 'Crafted with deliberate attention to texture, sensory balance, and everyday efficacy.',
+        },
+        {
+          icon: ICONS.selfcare,
+          title: 'Everyday Self-Care',
+          desc: 'Designed to transform brief daily habits into grounding moments of quiet restoration.',
+        },
+        {
+          icon: ICONS.wellness,
+          title: 'Beauty & Wellness',
+          desc: 'A holistic philosophy uniting refined personal care with modern mindful living.',
+        },
+        {
+          icon: ICONS.routine,
+          title: 'Care for Every Routine',
+          desc: 'Effortless essentials tailored to integrate seamlessly into morning and evening rituals.',
+        },
+      ];
+
+      const igGallery = [CURATED_IMAGES.ig1, CURATED_IMAGES.ig2, CURATED_IMAGES.ig3, CURATED_IMAGES.ig4, CURATED_IMAGES.ig5];
+
+      return `
+        <!-- HERO SECTION -->
+        <section class="relative w-full min-h-[82vh] lg:min-h-[88vh] flex items-center overflow-hidden bg-forest-dark">
+          <img
+            src="${CURATED_IMAGES.hero}"
+            onerror="this.src='${FALLBACK_IMG}'"
+            alt="O2 ORGANICS Luxury Botanical Collection"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-75 scale-[1.01]"
+          />
+          <!-- Luxury Gradient Scrim for Legible Editorial Contrast -->
+          <div class="absolute inset-0 bg-gradient-to-r from-forest-dark/90 via-forest/65 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-forest-dark/60 via-transparent to-forest-dark/20"></div>
+
+          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 w-full">
+            <div class="max-w-2xl animate-fade-up">
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-ivory/10 backdrop-blur-md border border-gold/40 text-gold-light text-[11px] tracking-[0.22em] uppercase mb-6">
+                <span>O₂ Organics Rituals</span>
+                <span class="w-1 h-1 rounded-full bg-gold"></span>
+                <span>Client Demo Preview</span>
+              </div>
+
+              <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-normal text-ivory leading-[1.06] tracking-tight mb-6">
+                ${store.cms.heroHeadline}
+              </h1>
+
+              <p class="text-base sm:text-lg text-ivory/85 font-light leading-relaxed max-w-xl mb-10">
+                ${store.cms.heroSubheadline}
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <button
+                  onclick="navigate('shop', { category: 'All' })"
+                  class="px-8 py-4 rounded-full bg-gold text-forest-dark text-xs font-semibold tracking-[0.2em] uppercase hover:bg-gold-light transition shadow-lg shadow-black/20"
+                >
+                  EXPLORE COLLECTION
+                </button>
+                <button
+                  onclick="navigate('shop', { category: 'All' })"
+                  class="px-8 py-4 rounded-full bg-ivory/10 backdrop-blur-md border border-ivory/40 text-ivory text-xs font-medium tracking-[0.2em] uppercase hover:bg-ivory hover:text-forest transition"
+                >
+                  SHOP NOW
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CATEGORY COLLECTION SECTION -->
+        <section class="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div>
+              <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-2">Curated Categories</p>
+              <h2 class="font-serif text-4xl sm:text-5xl text-forest font-normal">Three Pillars of Daily Care</h2>
+            </div>
+            <button onclick="navigate('shop', { category: 'All' })" class="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase font-medium text-forest hover:text-gold-dark transition">
+              <span>View Complete Catalog</span>
+              ${ICONS.arrowRight}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
+            ${categories.map(cat => `
+              <div
+                onclick="navigate('shop', { category: '${cat.filter}' })"
+                class="group relative h-[460px] sm:h-[520px] rounded-2xl overflow-hidden cursor-pointer bg-beige shadow-sm"
+              >
+                <img
+                  src="${cat.img}"
+                  onerror="this.src='${FALLBACK_IMG}'"
+                  alt="${cat.title}"
+                  loading="lazy"
+                  class="w-full h-full object-cover luxury-card-img"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-forest-dark/90 via-forest-dark/30 to-transparent"></div>
+
+                <div class="absolute inset-x-0 bottom-0 p-7 sm:p-8 flex flex-col justify-end text-ivory">
+                  <span class="text-[11px] tracking-[0.24em] uppercase text-gold-light mb-2">${cat.title}</span>
+                  <h3 class="font-serif text-2xl sm:text-3xl font-normal leading-snug mb-5">
+                    "${cat.tagline}"
+                  </h3>
+                  <div>
+                    <span class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-ivory/15 backdrop-blur-md border border-ivory/35 text-ivory text-[11px] tracking-[0.18em] uppercase group-hover:bg-gold group-hover:text-forest-dark group-hover:border-gold transition-all duration-300">
+                      <span>Explore Collection</span>
+                      ${ICONS.arrowRight}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- BESTSELLERS SECTION -->
+        <section class="py-20 lg:py-24 bg-beige/45 border-y border-beige">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+              <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-2.5">Signature Essentials</p>
+              <h2 class="font-serif text-4xl sm:text-5xl text-forest font-normal mb-4">Curated Bestsellers</h2>
+              <p class="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
+                Demonstration catalog showcasing O2 ORGANICS formulations and pricing structure in INR (₹). Official product specifications will replace demo entries upon final launch.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+              ${bestsellers.map(p => renderProductCard(p)).join('')}
+            </div>
+
+            <div class="mt-12 text-center">
+              <button
+                onclick="navigate('shop', { category: 'All' })"
+                class="px-8 py-3.5 rounded-full border border-forest text-forest text-xs font-medium tracking-[0.2em] uppercase hover:bg-forest hover:text-ivory transition"
+              >
+                Discover All Formulations
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- BRAND STORY SPLIT SECTION -->
+        <section class="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <div class="lg:col-span-6">
+              <div class="relative rounded-2xl overflow-hidden aspect-[4/5] bg-beige shadow-xl">
+                <img
+                  src="${CURATED_IMAGES.story}"
+                  onerror="this.src='${FALLBACK_IMG}'"
+                  alt="Nature Meets Your Everyday Ritual"
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute bottom-5 left-5 right-5 p-4 rounded-xl bg-ivory/90 backdrop-blur-md border border-beige">
+                  <p class="font-serif italic text-lg text-forest">"Self-care should feel effortless, inspiring and special."</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-6">
+              <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium">The O2 Philosophy</p>
+              <h2 class="font-serif text-4xl sm:text-5xl lg:text-[54px] text-forest font-normal leading-[1.1]">
+                ${store.cms.storyHeading}
+              </h2>
+              <div class="w-16 h-[1px] bg-gold"></div>
+              <p class="text-base sm:text-lg text-charcoal/80 font-light leading-relaxed">
+                ${store.cms.storyBody}
+              </p>
+              <p class="text-sm text-charcoal/65 leading-relaxed">
+                Every detail—from tactile amber vessels to soothing botanical textures—is envisioned to bring calm intention into your daily space.
+              </p>
+              <div class="pt-3">
+                <button
+                  onclick="navigate('story')"
+                  class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.2em] uppercase hover:bg-forest-dark transition shadow-md"
+                >
+                  <span>Discover Our Story</span>
+                  ${ICONS.arrowRight}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WHY CHOOSE O2 ORGANICS -->
+        <section class="py-20 bg-forest text-ivory">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="text-center max-w-xl mx-auto mb-14">
+              <p class="text-xs tracking-[0.24em] uppercase text-gold-light font-medium mb-2">Our Standards</p>
+              <h2 class="font-serif text-4xl sm:text-5xl font-normal">Why Choose O2 ORGANICS</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${pillars.map(item => `
+                <div class="p-7 rounded-2xl bg-ivory/[0.04] border border-gold/25 hover:border-gold/60 hover:-translate-y-1 transition-all duration-300">
+                  <div class="w-14 h-14 rounded-2xl bg-ivory flex items-center justify-center mb-6 shadow-sm">
+                    ${item.icon}
+                  </div>
+                  <h3 class="font-serif text-2xl text-ivory font-normal mb-2.5">${item.title}</h3>
+                  <p class="text-xs sm:text-sm text-ivory/75 font-light leading-relaxed">${item.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- INSTAGRAM & SOCIAL SECTION -->
+        <section class="py-20 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+              <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-2">@o2organics.demo</p>
+              <h2 class="font-serif text-3xl sm:text-5xl text-forest font-normal">Follow the O2 ORGANICS Journey</h2>
+            </div>
+            <button
+              onclick="ui.socialModalOpen = true; render();"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-forest text-forest text-xs font-medium tracking-[0.18em] uppercase hover:bg-forest hover:text-ivory transition w-fit"
+            >
+              <span>Follow Us</span>
+              ${ICONS.arrowRight}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            ${igGallery.map((imgUrl, idx) => `
+              <div
+                onclick="ui.socialModalOpen = true; render();"
+                class="group relative aspect-square rounded-2xl overflow-hidden bg-beige cursor-pointer"
+              >
+                <img
+                  src="${imgUrl}"
+                  onerror="this.src='${FALLBACK_IMG}'"
+                  alt="O2 ORGANICS Journal ${idx + 1}"
+                  loading="lazy"
+                  class="w-full h-full object-cover luxury-card-img"
+                />
+                <div class="absolute inset-0 bg-forest/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                  <span class="text-ivory text-xs tracking-[0.2em] uppercase border border-ivory/60 px-3.5 py-1.5 rounded-full">
+                    @o2organics
+                  </span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- NEWSLETTER SECTION -->
+        <section class="py-20 bg-beige/65 border-t border-beige">
+          <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+            <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-3">The O2 Journal</p>
+            <h2 class="font-serif text-4xl sm:text-5xl text-forest font-normal mb-4">
+              A Little More Love for Your Self-Care Routine.
+            </h2>
+            <p class="text-sm sm:text-base text-charcoal/75 font-light mb-8 max-w-xl mx-auto">
+              Be the first to discover new launches, exclusive offers and beauty inspiration.
+            </p>
+
+            <form onsubmit="handleNewsletterSubmit(event)" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+              <input
+                type="email"
+                id="newsletter-email"
+                required
+                placeholder="Enter your email address"
+                class="flex-1 px-5 py-4 rounded-full bg-ivory border border-gold/40 text-sm text-charcoal placeholder:text-charcoal/45 focus:outline-none focus:border-forest"
+              />
+              <button
+                type="submit"
+                class="px-8 py-4 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.2em] uppercase hover:bg-forest-dark transition shadow-md"
+              >
+                Subscribe
+              </button>
+            </form>
+            <p class="text-[11px] text-charcoal/50 mt-3">
+              Demonstration subscription — no promotional emails will be dispatched.
+            </p>
+          </div>
+        </section>
+      `;
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('newsletter-email');
+      if (!input || !input.value.trim()) return;
+      const email = input.value.trim();
+      if (!store.newsletterSubscribers.includes(email)) {
+        store.newsletterSubscribers.push(email);
+        saveStore();
+      }
+      input.value = '';
+      showToast('Thank you for joining the O2 ORGANICS community.');
+    }
+
+    // ============================================================================
+    // 2. SHOP / PRODUCT LISTING PAGE (FILTER, SEARCH, SORT)
+    // ============================================================================
+    function renderShopView() {
+      const categories = ['All', 'Haircare', 'Skincare', 'Body Care'];
+      let filtered = store.products.filter(p => {
+        const matchCat = ui.selectedCategory === 'All' || p.category === ui.selectedCategory;
+        const q = ui.searchQuery.trim().toLowerCase();
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        const matchPrice = Number(p.price) <= Number(ui.maxPriceFilter);
+        return matchCat && matchSearch && matchPrice;
+      });
+
+      if (ui.sortBy === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (ui.sortBy === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (ui.sortBy === 'discount') {
+        filtered.sort((a, b) => ((b.compareAtPrice || b.price) - b.price) - ((a.compareAtPrice || a.price) - a.price));
+      }
+
+      return `
+        <section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 animate-fade-up">
+          <!-- Page Header -->
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-2">Demonstration Catalog</p>
+            <h1 class="font-serif text-4xl sm:text-6xl text-forest font-normal mb-3">
+              ${ui.selectedCategory === 'All' ? 'All Formulations' : ui.selectedCategory}
+            </h1>
+            <p class="text-xs sm:text-sm text-charcoal/70">
+              Explore thoughtfully formulated essentials across Haircare, Skincare, and Body Care. All prices in Indian Rupees (₹).
+            </p>
+          </div>
+
+          <!-- Filter, Search & Sort Controls Bar -->
+          <div class="bg-white/75 border border-beige rounded-2xl p-4 sm:p-6 mb-10 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <!-- Category Pills -->
+              <div class="flex flex-wrap gap-2">
+                ${categories.map(cat => `
+                  <button
+                    onclick="ui.selectedCategory = '${cat}'; render();"
+                    class="px-5 py-2.5 rounded-full text-xs tracking-[0.16em] uppercase font-medium transition ${
+                      ui.selectedCategory === cat
+                        ? 'bg-forest text-ivory shadow-sm'
+                        : 'bg-ivory text-charcoal/80 border border-beige hover:border-forest'
+                    }"
+                  >
+                    ${cat}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Search Input -->
+              <div class="relative w-full lg:w-72">
+                <input
+                  type="text"
+                  value="${ui.searchQuery}"
+                  oninput="ui.searchQuery = this.value; render();"
+                  placeholder="Search formulations..."
+                  class="w-full pl-4 pr-10 py-2.5 rounded-full bg-ivory border border-beige text-sm focus:outline-none focus:border-forest"
+                />
+                <span class="absolute right-3.5 top-2.5 text-charcoal/45">${ICONS.search}</span>
+              </div>
+            </div>
+
+            <!-- Secondary Filter Row: Max Price & Sort -->
+            <div class="pt-4 border-t border-beige/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+              <div class="flex items-center gap-4">
+                <label class="uppercase tracking-[0.14em] text-charcoal/70 font-medium whitespace-nowrap">
+                  Max Price: <span class="text-forest font-semibold">${formatINR(ui.maxPriceFilter)}</span>
+                </label>
+                <input
+                  type="range"
+                  min="500"
+                  max="5000"
+                  step="100"
+                  value="${ui.maxPriceFilter}"
+                  oninput="ui.maxPriceFilter = Number(this.value); render();"
+                  class="w-36 sm:w-48 cursor-pointer"
+                />
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-4">
+                <span class="text-charcoal/60">${filtered.length} product${filtered.length === 1 ? '' : 's'}</span>
+                <select
+                  onchange="ui.sortBy = this.value; render();"
+                  class="px-4 py-2 rounded-xl bg-ivory border border-beige text-charcoal font-medium focus:outline-none focus:border-forest"
+                >
+                  <option value="featured" ${ui.sortBy === 'featured' ? 'selected' : ''}>Sort: Featured</option>
+                  <option value="price-asc" ${ui.sortBy === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
+                  <option value="price-desc" ${ui.sortBy === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
+                  <option value="discount" ${ui.sortBy === 'discount' ? 'selected' : ''}>Highest Savings</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Grid -->
+          ${filtered.length > 0 ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+              ${filtered.map(p => renderProductCard(p)).join('')}
+            </div>
+          ` : `
+            <div class="text-center py-20 bg-white/60 rounded-2xl border border-beige">
+              <p class="font-serif text-3xl text-forest mb-2">No matching formulations found</p>
+              <p class="text-sm text-charcoal/65 mb-6">Try adjusting your category, search keyword, or price filter.</p>
+              <button
+                onclick="ui.selectedCategory = 'All'; ui.searchQuery = ''; ui.maxPriceFilter = 5000; render();"
+                class="px-6 py-3 rounded-full bg-forest text-ivory text-xs tracking-[0.18em] uppercase"
+              >
+                Reset All Filters
+              </button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // ============================================================================
+    // 3. INDIVIDUAL PRODUCT DETAIL PAGE (PDP)
+    // ============================================================================
+    function renderProductDetailView() {
+      const product = store.products.find(p => p.id === ui.activeProductId) || store.products[0];
+      if (!product) return renderShopView();
+
+      const currentPrice = getProductPrice(product, ui.selectedVariantIdx);
+      const currentComparePrice = product.compareAtPrice
+        ? Number(product.compareAtPrice) + Number(product.variants?.[ui.selectedVariantIdx]?.priceDelta || 0)
+        : null;
+      const isWished = ui.wishlist.includes(product.id);
+      const approvedReviews = getApprovedReviews(product.id);
+      const related = store.products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
+      const fallbackRelated = related.length ? related : store.products.filter(p => p.id !== product.id).slice(0, 4);
+
+      return `
+        <section class="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 animate-fade-up">
+          <!-- Breadcrumb -->
+          <nav class="flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-charcoal/60 mb-8">
+            <button onclick="navigate('home')" class="hover:text-forest">Home</button>
+            <span>/</span>
+            <button onclick="navigate('shop', { category: '${product.category}' })" class="hover:text-forest">${product.category}</button>
+            <span>/</span>
+            <span class="text-forest font-medium truncate">${product.name}</span>
+          </nav>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+            <!-- Left: Multi-Image Product Gallery -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-beige/50 border border-beige relative">
+                <img
+                  src="${product.images[ui.activeGalleryIdx] || product.images[0] || FALLBACK_IMG}"
+                  onerror="this.src='${FALLBACK_IMG}'"
+                  alt="${product.name}"
+                  class="w-full h-full object-cover"
+                />
+                <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-ivory/95 text-forest text-[10px] tracking-[0.18em] uppercase font-medium border border-beige">
+                  Demonstration Product
+                </span>
+              </div>
+
+              ${product.images.length > 1 ? `
+                <div class="flex gap-3">
+                  ${product.images.map((img, i) => `
+                    <button
+                      onclick="ui.activeGalleryIdx = ${i}; render();"
+                      class="w-20 h-24 rounded-xl overflow-hidden border-2 transition ${ui.activeGalleryIdx === i ? 'border-forest' : 'border-transparent opacity-65 hover:opacity-100'}"
+                    >
+                      <img src="${img}" onerror="this.src='${FALLBACK_IMG}'" alt="Thumbnail ${i + 1}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Right: Product Info & Purchase Controls -->
+            <div class="lg:col-span-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-4 mb-2">
+                  <span class="text-xs tracking-[0.22em] uppercase text-gold-dark font-semibold">${product.category}</span>
+                  <span class="text-xs px-3 py-1 rounded-full ${product.stock > 0 ? 'bg-forest/10 text-forest' : 'bg-red-100 text-red-800'} font-medium">
+                    ${product.stock > 0 ? `In Stock (${product.stock} demo units)` : 'Out of Stock'}
+                  </span>
+                </div>
+
+                <h1 class="font-serif text-4xl sm:text-5xl text-forest font-normal leading-tight mb-3">
+                  ${product.name}
+                </h1>
+
+                <!-- Rating Status (Strictly Genuine Approved Reviews Only) -->
+                <div class="flex items-center gap-2 mb-5">
+                  ${approvedReviews.length > 0 ? `
+                    <div class="flex items-center gap-1">
+                      ${ICONS.star}
+                      <span class="text-sm font-semibold text-forest">
+                        ${(approvedReviews.reduce((a, b) => a + b.rating, 0) / approvedReviews.length).toFixed(1)}
+                      </span>
+                    </div>
+                    <span class="text-xs text-charcoal/60">(${approvedReviews.length} verified customer review${approvedReviews.length > 1 ? 's' : ''})</span>
+                  ` : `
+                    <span class="text-xs text-charcoal/55 italic">Demonstration Listing — No verified customer reviews yet</span>
+                  `}
+                </div>
+
+                <!-- Price -->
+                <div class="flex items-baseline gap-3 pb-6 border-b border-beige">
+                  <span class="text-2xl sm:text-3xl font-semibold text-forest">${formatINR(currentPrice)}</span>
+                  ${currentComparePrice ? `<span class="text-base text-charcoal/45 line-through">${formatINR(currentComparePrice)}</span>` : ''}
+                  <span class="text-xs text-charcoal/55">(Inclusive of demo taxes)</span>
+                </div>
+
+                <p class="text-sm sm:text-base text-charcoal/80 leading-relaxed my-6">
+                  ${product.description}
+                </p>
+
+                <!-- Variant Selector -->
+                ${product.variants && product.variants.length > 0 ? `
+                  <div class="mb-6">
+                    <label class="block text-xs tracking-[0.18em] uppercase text-charcoal/70 font-medium mb-2.5">
+                      Select Size / Volume
+                    </label>
+                    <div class="flex flex-wrap gap-2.5">
+                      ${product.variants.map((v, idx) => `
+                        <button
+                          onclick="ui.selectedVariantIdx = ${idx}; render();"
+                          class="px-5 py-2.5 rounded-xl text-xs font-medium tracking-[0.12em] border transition ${
+                            ui.selectedVariantIdx === idx
+                              ? 'bg-forest text-ivory border-forest'
+                              : 'bg-white text-charcoal border-beige hover:border-forest'
+                          }"
+                        >
+                          ${v.label}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- Quantity & Action Buttons -->
+                <div class="space-y-3 pt-2">
+                  <div class="flex flex-col sm:flex-row gap-3">
+                    <!-- Quantity Stepper -->
+                    <div class="inline-flex items-center justify-between sm:justify-start border border-beige bg-white rounded-xl px-3 py-2 sm:w-36">
+                      <button onclick="ui.pdpQty = Math.max(1, ui.pdpQty - 1); render();" class="w-8 h-8 flex items-center justify-center text-forest hover:bg-beige/50 rounded-lg text-lg">−</button>
+                      <span class="px-4 text-sm font-semibold">${ui.pdpQty}</span>
+                      <button onclick="ui.pdpQty = Math.min(${Math.max(1, product.stock)}, ui.pdpQty + 1); render();" class="w-8 h-8 flex items-center justify-center text-forest hover:bg-beige/50 rounded-lg text-lg">+</button>
+                    </div>
+
+                    <!-- Add to Cart -->
+                    <button
+                      onclick="addToCart('${product.id}', '${product.variants?.[ui.selectedVariantIdx]?.label || 'Standard'}', ui.pdpQty, true)"
+                      ${product.stock <= 0 ? 'disabled' : ''}
+                      class="flex-1 py-4 px-6 rounded-xl bg-forest text-ivory text-xs font-semibold tracking-[0.2em] uppercase hover:bg-forest-dark disabled:opacity-40 transition shadow-md"
+                    >
+                      Add to Bag — ${formatINR(currentPrice * ui.pdpQty)}
+                    </button>
+
+                    <!-- Wishlist Toggle -->
+                    <button
+                      onclick="toggleWishlist('${product.id}')"
+                      class="p-4 rounded-xl border border-beige bg-white hover:border-forest transition flex items-center justify-center"
+                      aria-label="Save to Wishlist"
+                    >
+                      ${ICONS.heart(isWished)}
+                    </button>
+                  </div>
+
+                  <!-- Buy Now Direct to Checkout -->
+                  <button
+                    onclick="addToCart('${product.id}', '${product.variants?.[ui.selectedVariantIdx]?.label || 'Standard'}', ui.pdpQty, false); navigate('checkout');"
+                    ${product.stock <= 0 ? 'disabled' : ''}
+                    class="w-full py-3.5 px-6 rounded-xl bg-gold/25 border border-gold text-forest text-xs font-semibold tracking-[0.2em] uppercase hover:bg-gold hover:text-forest-dark disabled:opacity-40 transition"
+                  >
+                    Buy Now (Express Demo Checkout)
+                  </button>
+                </div>
+
+                <!-- Product Details Tabs (Overview, Usage, Ingredients Transparency) -->
+                <div class="mt-10 border-t border-beige pt-6">
+                  <div class="flex gap-6 border-b border-beige pb-3 text-xs tracking-[0.16em] uppercase font-medium">
+                    <button onclick="ui.pdpTab = 'overview'; render();" class="${ui.pdpTab === 'overview' ? 'text-forest border-b-2 border-gold pb-3 -mb-[13px]' : 'text-charcoal/55 hover:text-forest'}">Overview</button>
+                    <button onclick="ui.pdpTab = 'usage'; render();" class="${ui.pdpTab === 'usage' ? 'text-forest border-b-2 border-gold pb-3 -mb-[13px]' : 'text-charcoal/55 hover:text-forest'}">Ritual & Usage</button>
+                    <button onclick="ui.pdpTab = 'ingredients'; render();" class="${ui.pdpTab === 'ingredients' ? 'text-forest border-b-2 border-gold pb-3 -mb-[13px]' : 'text-charcoal/55 hover:text-forest'}">Ingredients</button>
+                  </div>
+
+                  <div class="py-5 text-sm text-charcoal/80 leading-relaxed">
+                    ${ui.pdpTab === 'overview' ? `
+                      <p>${product.description}</p>
+                      <p class="mt-2 text-xs text-charcoal/55">Note: This is a client demonstration product entry created to illustrate luxury layout and e-commerce functionality.</p>
+                    ` : ''}
+                    ${ui.pdpTab === 'usage' ? `
+                      <p>${product.usage || 'Apply as part of your daily self-care routine.'}</p>
+                    ` : ''}
+                    ${ui.pdpTab === 'ingredients' ? `
+                      <div class="p-4 rounded-xl bg-beige/40 border border-beige text-xs text-charcoal/75">
+                        <strong class="text-forest block mb-1">Formulation Transparency Notice:</strong>
+                        Full INCI ingredient disclosures and botanical extracts will be published here once official formulation specifications are supplied by O2 ORGANICS.
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Reviews & Moderation Section -->
+          <div class="mt-16 pt-12 border-t border-beige grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-7">
+              <h2 class="font-serif text-3xl text-forest mb-2">Customer Reflections</h2>
+              <p class="text-xs text-charcoal/60 mb-6">Only verified reviews approved by the O2 ORGANICS moderation team are displayed.</p>
+
+              ${approvedReviews.length > 0 ? `
+                <div class="space-y-4">
+                  ${approvedReviews.map(rev => `
+                    <div class="p-5 rounded-2xl bg-white/80 border border-beige">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="font-medium text-sm text-forest">${rev.author}</span>
+                        <span class="text-xs text-gold-dark font-semibold">${'★'.repeat(rev.rating)}${'☆'.repeat(5 - rev.rating)}</span>
+                      </div>
+                      <p class="text-sm text-charcoal/80">${rev.comment}</p>
+                      <span class="text-[11px] text-charcoal/45 mt-2 block">${rev.date}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="p-8 rounded-2xl bg-white/60 border border-beige text-center">
+                  <p class="font-serif text-2xl text-forest mb-1">No Approved Reviews Yet</p>
+                  <p class="text-xs text-charcoal/60">Be the first to share your experience. Submitted reviews appear once approved in the Admin Dashboard.</p>
+                </div>
+              `}
+            </div>
+
+            <!-- Submit Review Form (Goes to Admin Approval Queue) -->
+            <div class="lg:col-span-5">
+              <form onsubmit="handleReviewSubmit(event, '${product.id}')" class="p-6 sm:p-7 rounded-2xl bg-white border border-beige space-y-4">
+                <h3 class="font-serif text-2xl text-forest">Write a Review</h3>
+                <p class="text-xs text-charcoal/60">Submissions enter moderation and can be approved inside the Admin Dashboard.</p>
+
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Your Name</label>
+                  <input type="text" id="rev-author" required placeholder="e.g., Ananya Sharma" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                </div>
+
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Rating</label>
+                  <select id="rev-rating" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest">
+                    <option value="5">5 — Exceptional</option>
+                    <option value="4">4 — Very Good</option>
+                    <option value="3">3 — Good</option>
+                    <option value="2">2 — Fair</option>
+                    <option value="1">1 — Needs Improvement</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Your Experience</label>
+                  <textarea id="rev-comment" rows="3" required placeholder="Share your thoughts on texture, scent, or daily ritual..." class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-forest text-ivory text-xs font-medium tracking-[0.18em] uppercase hover:bg-forest-dark transition">
+                  Submit for Moderation
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Related Products -->
+          <div class="mt-20 pt-12 border-t border-beige">
+            <h2 class="font-serif text-3xl sm:text-4xl text-forest mb-8">Complete Your Ritual</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${fallbackRelated.map(p => renderProductCard(p)).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function handleReviewSubmit(e, productId) {
+      e.preventDefault();
+      const author = document.getElementById('rev-author').value.trim();
+      const rating = Number(document.getElementById('rev-rating').value);
+      const comment = document.getElementById('rev-comment').value.trim();
+      if (!author || !comment) return;
+
+      store.reviews.unshift({
+        id: 'rev-' + Date.now(),
+        productId,
+        author,
+        rating,
+        comment,
+        status: 'pending',
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+      });
+      saveStore();
+      e.target.reset();
+      showToast('Review submitted! It is now awaiting approval in the Admin Dashboard.');
+      render();
+    }
+
+    // ============================================================================
+    // 4. BRAND STORY & CONTACT VIEWS
+    // ============================================================================
+    function renderStoryView() {
+      return `
+        <section class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 animate-fade-up">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-3">Our Heritage & Philosophy</p>
+            <h1 class="font-serif text-4xl sm:text-6xl text-forest font-normal leading-tight mb-6">
+              ${store.cms.storyHeading}
+            </h1>
+            <p class="text-base sm:text-lg text-charcoal/80 font-light leading-relaxed">
+              ${store.cms.storyBody}
+            </p>
+          </div>
+
+          <div class="rounded-3xl overflow-hidden aspect-[16/8] bg-beige mb-16 shadow-lg">
+            <img src="${CURATED_IMAGES.hero}" onerror="this.src='${FALLBACK_IMG}'" alt="O2 ORGANICS Aesthetic" class="w-full h-full object-cover" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="p-8 rounded-2xl bg-white/80 border border-beige">
+              <span class="font-serif text-3xl text-gold-dark block mb-3">01.</span>
+              <h3 class="font-serif text-2xl text-forest mb-2">Intentional Simplicity</h3>
+              <p class="text-sm text-charcoal/75 leading-relaxed">
+                We strip away unnecessary complexity to focus on harmonious, sensory-rich formulas designed for effortless daily use.
+              </p>
+            </div>
+            <div class="p-8 rounded-2xl bg-white/80 border border-beige">
+              <span class="font-serif text-3xl text-gold-dark block mb-3">02.</span>
+              <h3 class="font-serif text-2xl text-forest mb-2">Tactile Elegance</h3>
+              <p class="text-sm text-charcoal/75 leading-relaxed">
+                From weighted vessels to serene botanical palettes, every touchpoint is crafted to elevate your personal sanctuary.
+              </p>
+            </div>
+            <div class="p-8 rounded-2xl bg-white/80 border border-beige">
+              <span class="font-serif text-3xl text-gold-dark block mb-3">03.</span>
+              <h3 class="font-serif text-2xl text-forest mb-2">Transparent Standards</h3>
+              <p class="text-sm text-charcoal/75 leading-relaxed">
+                Honesty guides our communication—presenting clear product guidance without exaggerated claims.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-16 text-center">
+            <button onclick="navigate('shop', { category: 'All' })" class="px-9 py-4 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.2em] uppercase hover:bg-forest-dark transition">
+              Explore the Collection
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderContactView() {
+      return `
+        <section class="py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 animate-fade-up">
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-2">Concierge & Inquiries</p>
+            <h1 class="font-serif text-4xl sm:text-5xl text-forest font-normal mb-4">We Are Here to Assist</h1>
+            <p class="text-sm text-charcoal/70">Reach out with questions regarding our demonstration collection, rituals, or upcoming launch.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div class="md:col-span-5 space-y-6 p-8 rounded-2xl bg-forest text-ivory">
+              <h2 class="font-serif text-3xl font-normal text-gold-light">Client Concierge</h2>
+              <p class="text-xs text-ivory/75 leading-relaxed">
+                Demonstration contact channels below will be linked to official O2 ORGANICS support desks upon production deployment.
+              </p>
+              <div class="space-y-4 text-sm pt-2">
+                <div>
+                  <span class="text-[11px] uppercase tracking-[0.18em] text-gold block">Email</span>
+                  <span>hello@o2organics-demo.example</span>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-[0.18em] text-gold block">Phone</span>
+                  <span>+91 00000 00000 (Demo Placeholder)</span>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-[0.18em] text-gold block">Social</span>
+                  <span>@o2organics.demo</span>
+                </div>
+              </div>
+            </div>
+
+            <form onsubmit="event.preventDefault(); this.reset(); showToast('Thank you! Your demonstration inquiry has been recorded.');" class="md:col-span-7 p-8 rounded-2xl bg-white border border-beige space-y-4">
+              <div>
+                <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Full Name</label>
+                <input type="text" required placeholder="Your name" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Email Address</label>
+                <input type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Message</label>
+                <textarea rows="4" required placeholder="How may we assist you?" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest"></textarea>
+              </div>
+              <button type="submit" class="px-8 py-3.5 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.2em] uppercase hover:bg-forest-dark transition">
+                Send Message
+              </button>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    // ============================================================================
+    // 5. CHECKOUT, ORDER CONFIRMATION & LIVE ORDER TRACKING
+    // ============================================================================
+    function renderCheckoutView() {
+      const { subtotal, discountAmount, discountObj, shipping, total, itemCount } = getCartTotals();
+
+      if (itemCount === 0) {
+        return `
+          <section class="py-24 max-w-xl mx-auto px-4 text-center animate-fade-up">
+            <h1 class="font-serif text-4xl text-forest mb-3">Your Shopping Bag is Empty</h1>
+            <p class="text-sm text-charcoal/70 mb-8">Add demonstration formulations to your bag to experience the checkout and order tracking workflow.</p>
+            <button onclick="navigate('shop', { category: 'All' })" class="px-8 py-4 rounded-full bg-forest text-ivory text-xs tracking-[0.2em] uppercase">
+              Explore Formulations
+            </button>
+          </section>
+        `;
+      }
+
+      return `
+        <section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 animate-fade-up">
+          <!-- Payment Gateway Ready Notice -->
+          <div class="mb-8 p-4 rounded-2xl bg-forest/5 border border-forest/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-forest">
+            <div>
+              <strong class="uppercase tracking-[0.14em]">Demonstration Checkout Environment:</strong>
+              <span class="text-charcoal/80 ml-1">Payment gateway integration-ready architecture (Razorpay / UPI / Cards). No live financial charges are processed in demo mode.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <!-- Left: Customer & Delivery Form -->
+            <form onsubmit="handlePlaceOrder(event)" class="lg:col-span-7 space-y-8">
+              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-beige space-y-5">
+                <h2 class="font-serif text-3xl text-forest">1. Customer Information</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Full Name *</label>
+                    <input type="text" id="chk-name" required placeholder="e.g., Priya Nair" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Phone Number *</label>
+                    <input type="tel" id="chk-phone" required placeholder="+91 98765 43210" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Email Address *</label>
+                  <input type="email" id="chk-email" required placeholder="priya@example.com" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                </div>
+              </div>
+
+              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-beige space-y-5">
+                <h2 class="font-serif text-3xl text-forest">2. Delivery Address</h2>
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">Street Address & Landmark *</label>
+                  <input type="text" id="chk-address" required placeholder="Flat / House No., Building, Street" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">City *</label>
+                    <input type="text" id="chk-city" required placeholder="Mumbai" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">State *</label>
+                    <input type="text" id="chk-state" required placeholder="Maharashtra" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs uppercase tracking-[0.14em] text-charcoal/70 mb-1.5">PIN Code *</label>
+                    <input type="text" id="chk-pin" required pattern="[0-9]{6}" placeholder="400001" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-beige space-y-4">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-serif text-3xl text-forest">3. Payment Gateway Architecture</h2>
+                  <span class="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-gold/20 text-forest font-semibold">Integration Ready</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label class="flex items-center gap-3 p-3.5 rounded-xl border border-forest bg-ivory cursor-pointer">
+                    <input type="radio" name="payMethod" value="UPI / QR (Gateway Ready)" checked class="accent-forest" />
+                    <span class="text-xs font-medium">UPI / Instant QR</span>
+                  </label>
+                  <label class="flex items-center gap-3 p-3.5 rounded-xl border border-beige bg-ivory cursor-pointer">
+                    <input type="radio" name="payMethod" value="Credit / Debit Card (Gateway Ready)" class="accent-forest" />
+                    <span class="text-xs font-medium">Cards / NetBanking</span>
+                  </label>
+                  <label class="flex items-center gap-3 p-3.5 rounded-xl border border-beige bg-ivory cursor-pointer">
+                    <input type="radio" name="payMethod" value="Cash on Delivery (Demo)" class="accent-forest" />
+                    <span class="text-xs font-medium">Cash on Delivery</span>
+                  </label>
+                </div>
+                <p class="text-[11px] text-charcoal/60">
+                  Clicking below creates a real demonstration order record in your local database so you can inspect and fulfill it inside the Admin Dashboard.
+                </p>
+              </div>
+
+              <button type="submit" class="w-full py-4 rounded-full bg-forest text-ivory text-xs font-semibold tracking-[0.22em] uppercase hover:bg-forest-dark transition shadow-lg">
+                Place Demonstration Order — ${formatINR(total)}
+              </button>
+            </form>
+
+            <!-- Right: Order Summary -->
+            <div class="lg:col-span-5">
+              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-beige sticky top-28 space-y-6">
+                <h2 class="font-serif text-3xl text-forest">Order Summary</h2>
+
+                <div class="space-y-4 max-h-72 overflow-y-auto pr-1">
+                  ${ui.cart.map(item => {
+                    const prod = store.products.find(p => p.id === item.productId);
+                    if (!prod) return '';
+                    const vIdx = prod.variants ? Math.max(0, prod.variants.findIndex(v => v.label === item.variantLabel)) : 0;
+                    const price = getProductPrice(prod, vIdx);
+                    return `
+                      <div class="flex items-center gap-3.5">
+                        <img src="${prod.images[0] || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${prod.name}" class="w-14 h-16 rounded-xl object-cover bg-beige" />
+                        <div class="flex-1 min-w-0">
+                          <p class="font-serif text-lg text-forest truncate">${prod.name}</p>
+                          <p class="text-xs text-charcoal/60">${item.variantLabel} × ${item.qty}</p>
+                        </div>
+                        <span class="text-sm font-medium text-forest">${formatINR(price * item.qty)}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Promo Code Input -->
+                <div class="pt-4 border-t border-beige">
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      id="chk-promo-input"
+                      value="${ui.appliedPromo || ''}"
+                      placeholder="Promo code (e.g., RITUAL10)"
+                      class="flex-1 px-3.5 py-2.5 rounded-xl bg-ivory border border-beige text-xs uppercase tracking-wider focus:outline-none focus:border-forest"
+                    />
+                    <button
+                      type="button"
+                      onclick="applyPromoCode(document.getElementById('chk-promo-input').value)"
+                      class="px-4 py-2.5 rounded-xl bg-forest text-ivory text-xs uppercase tracking-[0.14em]"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  ${discountObj ? `<p class="text-xs text-forest mt-1.5">✓ Applied <strong>${discountObj.code}</strong> (${discountObj.percent}% off)</p>` : ''}
+                </div>
+
+                <!-- Totals -->
+                <div class="pt-4 border-t border-beige space-y-2.5 text-sm">
+                  <div class="flex justify-between text-charcoal/75">
+                    <span>Subtotal</span>
+                    <span>${formatINR(subtotal)}</span>
+                  </div>
+                  ${discountAmount > 0 ? `
+                    <div class="flex justify-between text-forest font-medium">
+                      <span>Privilege Discount</span>
+                      <span>−${formatINR(discountAmount)}</span>
+                    </div>
+                  ` : ''}
+                  <div class="flex justify-between text-charcoal/75">
+                    <span>Delivery</span>
+                    <span>${shipping === 0 ? 'Complimentary' : formatINR(shipping)}</span>
+                  </div>
+                  <div class="flex justify-between text-lg font-semibold text-forest pt-3 border-t border-beige">
+                    <span>Total (INR)</span>
+                    <span>${formatINR(total)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function applyPromoCode(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      if (!code) {
+        ui.appliedPromo = null;
+        render();
+        return;
+      }
+      const found = store.discounts.find(d => d.code.toUpperCase() === code && d.active);
+      if (found) {
+        ui.appliedPromo = found.code;
+        showToast(`Privilege code ${found.code} (${found.percent}% off) applied.`);
+      } else {
+        showToast('Invalid or inactive discount code.', 'error');
+      }
+      render();
+    }
+
+    function handlePlaceOrder(e) {
+      e.preventDefault();
+      const { subtotal, discountAmount, shipping, total } = getCartTotals();
+      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'Gateway Ready';
+
+      const orderItems = ui.cart.map(item => {
+        const prod = store.products.find(p => p.id === item.productId);
+        const vIdx = prod?.variants ? Math.max(0, prod.variants.findIndex(v => v.label === item.variantLabel)) : 0;
+        const unitPrice = prod ? getProductPrice(prod, vIdx) : 0;
+        // Decrement inventory in store
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+        }
+        return {
+          productId: item.productId,
+          name: prod ? prod.name : 'Item',
+          variant: item.variantLabel,
+          qty: item.qty,
+          unitPrice,
+        };
+      });
+
+      const orderId = 'ORD-2026-' + Math.floor(1000 + Math.random() * 9000);
+      const newOrder = {
+        id: orderId,
+        createdAt: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+        status: 'Order Placed',
+        customer: {
+          name: document.getElementById('chk-name').value.trim(),
+          email: document.getElementById('chk-email').value.trim(),
+          phone: document.getElementById('chk-phone').value.trim(),
+          address: document.getElementById('chk-address').value.trim(),
+          city: document.getElementById('chk-city').value.trim(),
+          state: document.getElementById('chk-state').value.trim(),
+          pin: document.getElementById('chk-pin').value.trim(),
+        },
+        paymentMethod: payMethod,
+        items: orderItems,
+        subtotal,
+        discountAmount,
+        shipping,
+        total,
+      };
+
+      store.orders.unshift(newOrder);
+      saveStore();
+
+      ui.lastPlacedOrder = newOrder;
+      ui.trackingSearchId = orderId;
+      ui.cart = [];
+      ui.appliedPromo = null;
+      showToast(`Demonstration order ${orderId} confirmed!`);
+      navigate('confirmation');
+    }
+
+    function renderConfirmationView() {
+      const order = ui.lastPlacedOrder || store.orders[0];
+      if (!order) return renderHomeView();
+
+      return `
+        <section class="py-16 sm:py-24 max-w-3xl mx-auto px-4 sm:px-6 animate-fade-up">
+          <div class="p-8 sm:p-12 rounded-3xl bg-white border border-beige shadow-sm text-center">
+            <div class="w-16 h-16 rounded-full bg-forest text-gold mx-auto flex items-center justify-center font-serif text-2xl mb-5">
+              ✓
+            </div>
+            <span class="text-xs tracking-[0.22em] uppercase text-gold-dark font-semibold">Demonstration Order Confirmed</span>
+            <h1 class="font-serif text-4xl sm:text-5xl text-forest font-normal mt-2 mb-3">Thank You, ${order.customer.name}</h1>
+            <p class="text-sm text-charcoal/70 max-w-md mx-auto mb-8">
+              Your demonstration order <strong class="text-forest">${order.id}</strong> has been recorded. You can track its status live or manage it from the Admin Dashboard.
+            </p>
+
+            <div class="p-6 rounded-2xl bg-ivory border border-beige text-left space-y-3 text-sm mb-8">
+              <div class="flex justify-between">
+                <span class="text-charcoal/60">Order Reference</span>
+                <span class="font-semibold text-forest">${order.id}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-charcoal/60">Current Status</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-forest text-ivory text-xs">${order.status}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-charcoal/60">Delivery Destination</span>
+                <span class="text-right">${order.customer.city}, ${order.customer.state} — ${order.customer.pin}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-charcoal/60">Payment Mode</span>
+                <span>${order.paymentMethod}</span>
+              </div>
+              <div class="flex justify-between pt-3 border-t border-beige font-semibold text-forest text-base">
+                <span>Order Total</span>
+                <span>${formatINR(order.total)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4">
+              <button onclick="ui.trackingSearchId = '${order.id}'; navigate('tracking');" class="px-7 py-3.5 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.18em] uppercase hover:bg-forest-dark transition">
+                Track Order Status
+              </button>
+              <button onclick="navigate('shop', { category: 'All' })" class="px-7 py-3.5 rounded-full border border-forest text-forest text-xs font-medium tracking-[0.18em] uppercase hover:bg-forest hover:text-ivory transition">
+                Continue Exploring
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTrackingView() {
+      const stages = ['Order Placed', 'Processing', 'Shipped', 'Delivered'];
+      const foundOrder = store.orders.find(o => o.id.toUpperCase() === (ui.trackingSearchId || '').trim().toUpperCase());
+
+      return `
+        <section class="py-16 sm:py-24 max-w-3xl mx-auto px-4 sm:px-6 animate-fade-up">
+          <div class="text-center mb-10">
+            <p class="text-xs tracking-[0.24em] uppercase text-gold-dark font-medium mb-2">Live Fulfillment Status</p>
+            <h1 class="font-serif text-4xl sm:text-5xl text-forest font-normal mb-3">Track Your Order</h1>
+            <p class="text-xs sm:text-sm text-charcoal/70">Enter your demonstration Order ID (e.g., ORD-2026-XXXX) to view real-time status updates.</p>
+          </div>
+
+          <form onsubmit="event.preventDefault(); ui.trackingSearchId = document.getElementById('track-id-input').value; render();" class="flex flex-col sm:flex-row gap-3 mb-10">
+            <input
+              type="text"
+              id="track-id-input"
+              value="${ui.trackingSearchId}"
+              placeholder="Enter Order ID (e.g., ORD-2026-1234)"
+              class="flex-1 px-5 py-4 rounded-full bg-white border border-beige text-sm uppercase tracking-wider focus:outline-none focus:border-forest"
+            />
+            <button type="submit" class="px-8 py-4 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.2em] uppercase hover:bg-forest-dark transition">
+              Locate Order
+            </button>
+          </form>
+
+          ${store.orders.length > 0 && !ui.trackingSearchId ? `
+            <div class="mb-8 text-center">
+              <p class="text-xs text-charcoal/60 mb-2">Recent demonstration orders in this session:</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${store.orders.map(o => `
+                  <button onclick="ui.trackingSearchId = '${o.id}'; render();" class="px-3.5 py-1.5 rounded-full bg-white border border-beige text-xs text-forest font-medium hover:border-forest">
+                    ${o.id}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${foundOrder ? `
+            <div class="p-8 rounded-3xl bg-white border border-beige space-y-8">
+              <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-beige">
+                <div>
+                  <span class="text-xs uppercase tracking-[0.16em] text-charcoal/55 block">Order Reference</span>
+                  <h2 class="font-serif text-3xl text-forest">${foundOrder.id}</h2>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-charcoal/55 block">Placed On</span>
+                  <span class="text-sm font-medium">${foundOrder.createdAt}</span>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${stages.map((st, idx) => {
+                  const currentIdx = stages.indexOf(foundOrder.status);
+                  const active = idx <= currentIdx;
+                  return `
+                    <div class="p-4 rounded-2xl border ${active ? 'bg-forest text-ivory border-forest' : 'bg-ivory text-charcoal/45 border-beige'}">
+                      <span class="text-[10px] tracking-[0.16em] uppercase block mb-1">Step 0${idx + 1}</span>
+                      <span class="text-xs font-semibold">${st}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="space-y-2 text-sm">
+                <h3 class="font-serif text-xl text-forest mb-2">Items in Shipment</h3>
+                ${foundOrder.items.map(it => `
+                  <div class="flex justify-between py-2 border-b border-beige/60">
+                    <span>${it.name} (${it.variant}) × ${it.qty}</span>
+                    <span class="font-medium">${formatINR(it.unitPrice * it.qty)}</span>
+                  </div>
+                `).join('')}
+                <div class="flex justify-between pt-3 font-semibold text-forest">
+                  <span>Total Paid</span>
+                  <span>${formatINR(foundOrder.total)}</span>
+                </div>
+              </div>
+            </div>
+          ` : (ui.trackingSearchId ? `
+            <div class="p-8 rounded-2xl bg-white border border-beige text-center">
+              <p class="font-serif text-2xl text-forest mb-1">Order Not Found</p>
+              <p class="text-xs text-charcoal/60">No demonstration order matched "${ui.trackingSearchId}". Place an order through Checkout to generate a live Order ID.</p>
+            </div>
+          ` : '')}
+        </section>
+      `;
+    }
+
+    // ============================================================================
+    // 6. ELEGANT MULTI-COLUMN FOOTER (NO PUBLIC ADMIN NAVIGATION)
+    // ============================================================================
+    function renderFooter() {
+      const policies = {
+        shipping: {
+          title: 'Shipping Policy (Demonstration)',
+          content: 'Complimentary standard delivery is offered on demonstration orders above ₹1,499 across serviceable Indian PIN codes. Orders below ₹1,499 carry a flat ₹99 delivery fee. Actual courier partners and dispatch timelines will be configured prior to live store launch.',
+        },
+        returns: {
+          title: 'Return & Exchange Policy (Demonstration)',
+          content: 'Due to the hygienic nature of personal-care formulations, unopened items in original packaging may be requested for return within 7 days of delivery. Official return logistics will be finalized upon production launch.',
+        },
+        privacy: {
+          title: 'Privacy Policy (Demonstration)',
+          content: 'O2 ORGANICS respects customer privacy. In this client demonstration environment, order and profile entries are stored locally in your browser session and are not transmitted to external marketing brokers.',
+        },
+        terms: {
+          title: 'Terms & Conditions (Demonstration)',
+          content: 'All products, prices, descriptions, and imagery displayed on this preview storefront represent demonstration content prepared for O2 ORGANICS. No real transactions or shipments occur until payment gateways are activated.',
+        },
+      };
+
+      window.__openPolicy = (key) => {
+        ui.policyModal = policies[key];
+        render();
+      };
+
+      return `
+        <footer class="bg-forest-dark text-ivory/85 border-t border-gold/20 mt-auto">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+              
+              <!-- Brand Column -->
+              <div class="lg:col-span-4 space-y-5">
+                ${renderLogo(true, 'md')}
+                <p class="text-xs sm:text-sm text-ivory/70 font-light leading-relaxed max-w-sm">
+                  Thoughtfully crafted haircare, skincare and body care essentials designed to elevate your everyday self-care ritual.
+                </p>
+                <p class="text-[11px] tracking-[0.14em] uppercase text-gold-light/80">
+                  Client Demonstration Experience
+                </p>
+              </div>
+
+              <!-- Quick Links -->
+              <div class="lg:col-span-2 space-y-3">
+                <h4 class="font-serif text-xl text-ivory tracking-wide">Quick Links</h4>
+                <ul class="space-y-2.5 text-xs tracking-[0.1em] text-ivory/70">
+                  <li><button onclick="navigate('home')" class="hover:text-gold transition">Home</button></li>
+                  <li><button onclick="navigate('story')" class="hover:text-gold transition">About Us</button></li>
+                  <li><button onclick="navigate('shop', { category: 'All' })" class="hover:text-gold transition">Shop</button></li>
+                  <li><button onclick="navigate('contact')" class="hover:text-gold transition">Contact Us</button></li>
+                </ul>
+              </div>
+
+              <!-- Categories -->
+              <div class="lg:col-span-2 space-y-3">
+                <h4 class="font-serif text-xl text-ivory tracking-wide">Categories</h4>
+                <ul class="space-y-2.5 text-xs tracking-[0.1em] text-ivory/70">
+                  <li><button onclick="navigate('shop', { category: 'Haircare' })" class="hover:text-gold transition">Haircare</button></li>
+                  <li><button onclick="navigate('shop', { category: 'Skincare' })" class="hover:text-gold transition">Skincare</button></li>
+                  <li><button onclick="navigate('shop', { category: 'Body Care' })" class="hover:text-gold transition">Body Care</button></li>
+                </ul>
+              </div>
+
+              <!-- Customer Support -->
+              <div class="lg:col-span-2 space-y-3">
+                <h4 class="font-serif text-xl text-ivory tracking-wide">Customer Support</h4>
+                <ul class="space-y-2.5 text-xs tracking-[0.1em] text-ivory/70">
+                  <li><button onclick="__openPolicy('shipping')" class="hover:text-gold transition text-left">Shipping Policy</button></li>
+                  <li><button onclick="__openPolicy('returns')" class="hover:text-gold transition text-left">Return Policy</button></li>
+                  <li><button onclick="__openPolicy('privacy')" class="hover:text-gold transition text-left">Privacy Policy</button></li>
+                  <li><button onclick="__openPolicy('terms')" class="hover:text-gold transition text-left">Terms & Conditions</button></li>
+                </ul>
+              </div>
+
+              <!-- Contact -->
+              <div class="lg:col-span-2 space-y-3">
+                <h4 class="font-serif text-xl text-ivory tracking-wide">Contact</h4>
+                <ul class="space-y-2.5 text-xs text-ivory/70">
+                  <li>hello@o2organics-demo.example</li>
+                  <li>+91 00000 00000</li>
+                  <li>
+                    <button onclick="ui.socialModalOpen = true; render();" class="hover:text-gold transition">
+                      Instagram: @o2organics.demo
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Bottom Bar with Exact NV Web Studio Credit & Discreet Staff Access Trigger -->
+            <div class="mt-14 pt-8 border-t border-ivory/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/55">
+              <p>© 2026 O2 ORGANICS. All rights reserved.</p>
+              <div class="flex items-center gap-3">
+                <span>Designed &amp; Developed by <strong class="text-ivory/80 font-medium">NV Web Studio</strong></span>
+                <!-- Discreet unlabelled staff portal trigger (also accessible via #admin or Ctrl+Shift+A) -->
+                <button
+                  onclick="openAdminPortal()"
+                  title="Authorized Staff Access"
+                  aria-label="Authorized Access"
+                  class="w-4 h-4 rounded-full opacity-20 hover:opacity-75 transition flex items-center justify-center text-gold"
+                >
+                  •
+                </button>
+              </div>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    // ============================================================================
+    // 7. OVERLAYS: CART DRAWER, WISHLIST DRAWER, QUICK VIEW, SEARCH & MODALS
+    // ============================================================================
+    function renderOverlays() {
+      let html = '';
+
+      // 1. Shopping Bag Slide-Over Drawer
+      if (ui.cartOpen) {
+        const { subtotal, discountAmount, discountObj, shipping, total, itemCount } = getCartTotals();
+        html += `
+          <div class="fixed inset-0 z-50 flex justify-end">
+            <div onclick="ui.cartOpen = false; render();" class="fixed inset-0 bg-charcoal/50 backdrop-blur-xs"></div>
+            <aside class="relative z-10 w-full max-w-md bg-ivory h-full shadow-2xl flex flex-col justify-between animate-fade-up">
+              <div class="p-6 border-b border-beige flex items-center justify-between">
+                <div>
+                  <h2 class="font-serif text-2xl text-forest">Your Ritual Bag</h2>
+                  <p class="text-xs text-charcoal/60">${itemCount} item${itemCount === 1 ? '' : 's'} selected</p>
+                </div>
+                <button onclick="ui.cartOpen = false; render();" class="p-2 rounded-full hover:bg-beige/60 text-charcoal">${ICONS.close}</button>
+              </div>
+
+              <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                ${ui.cart.length === 0 ? `
+                  <div class="text-center py-16">
+                    <p class="font-serif text-2xl text-forest mb-2">Your bag is currently empty</p>
+                    <p class="text-xs text-charcoal/60 mb-6">Explore our Haircare, Skincare, and Body Care collections.</p>
+                    <button onclick="ui.cartOpen = false; navigate('shop', { category: 'All' });" class="px-6 py-3 rounded-full bg-forest text-ivory text-xs tracking-[0.18em] uppercase">
+                      Start Exploring
+                    </button>
+                  </div>
+                ` : ui.cart.map((item, idx) => {
+                  const prod = store.products.find(p => p.id === item.productId);
+                  if (!prod) return '';
+                  const vIdx = prod.variants ? Math.max(0, prod.variants.findIndex(v => v.label === item.variantLabel)) : 0;
+                  const unitPrice = getProductPrice(prod, vIdx);
+                  return `
+                    <div class="flex gap-4 pb-5 border-b border-beige/80">
+                      <img src="${prod.images[0] || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${prod.name}" class="w-20 h-24 rounded-xl object-cover bg-beige" />
+                      <div class="flex-1 min-w-0">
+                        <div class="flex justify-between gap-2">
+                          <h3 class="font-serif text-lg text-forest leading-snug truncate">${prod.name}</h3>
+                          <button onclick="removeFromCart(${idx})" class="text-xs text-charcoal/45 hover:text-red-700">Remove</button>
+                        </div>
+                        <p class="text-xs text-charcoal/60 mb-3">${item.variantLabel}</p>
+                        <div class="flex items-center justify-between">
+                          <div class="inline-flex items-center border border-beige rounded-lg bg-white">
+                            <button onclick="updateCartQty(${idx}, -1)" class="px-2.5 py-1 text-sm text-forest">−</button>
+                            <span class="px-2.5 text-xs font-semibold">${item.qty}</span>
+                            <button onclick="updateCartQty(${idx}, 1)" class="px-2.5 py-1 text-sm text-forest">+</button>
+                          </div>
+                          <span class="text-sm font-semibold text-forest">${formatINR(unitPrice * item.qty)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              ${ui.cart.length > 0 ? `
+                <div class="p-6 bg-white border-t border-beige space-y-4">
+                  <!-- Discount Code -->
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      id="drawer-promo"
+                      value="${ui.appliedPromo || ''}"
+                      placeholder="Promo code (try RITUAL10)"
+                      class="flex-1 px-3.5 py-2 rounded-xl bg-ivory border border-beige text-xs uppercase tracking-wider focus:outline-none focus:border-forest"
+                    />
+                    <button onclick="applyPromoCode(document.getElementById('drawer-promo').value)" class="px-4 py-2 rounded-xl bg-beige text-forest text-xs font-medium uppercase tracking-wider hover:bg-gold/40">
+                      Apply
+                    </button>
+                  </div>
+
+                  <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-charcoal/70">
+                      <span>Subtotal</span>
+                      <span>${formatINR(subtotal)}</span>
+                    </div>
+                    ${discountAmount > 0 ? `
+                      <div class="flex justify-between text-forest font-medium">
+                        <span>Discount (${discountObj.code})</span>
+                        <span>−${formatINR(discountAmount)}</span>
+                      </div>
+                    ` : ''}
+                    <div class="flex justify-between text-charcoal/70">
+                      <span>Delivery</span>
+                      <span>${shipping === 0 ? 'Complimentary' : formatINR(shipping)}</span>
+                    </div>
+                    <div class="flex justify-between text-base font-semibold text-forest pt-2 border-t border-beige">
+                      <span>Estimated Total</span>
+                      <span>${formatINR(total)}</span>
+                    </div>
+                  </div>
+
+                  <button onclick="ui.cartOpen = false; navigate('checkout');" class="w-full py-4 rounded-full bg-forest text-ivory text-xs font-semibold tracking-[0.2em] uppercase hover:bg-forest-dark transition">
+                    Proceed to Checkout
+                  </button>
+                </div>
+              ` : ''}
+            </aside>
+          </div>
+        `;
+      }
+
+      // 2. Wishlist Slide-Over Drawer
+      if (ui.wishlistOpen) {
+        const wishedProducts = store.products.filter(p => ui.wishlist.includes(p.id));
+        html += `
+          <div class="fixed inset-0 z-50 flex justify-end">
+            <div onclick="ui.wishlistOpen = false; render();" class="fixed inset-0 bg-charcoal/50 backdrop-blur-xs"></div>
+            <aside class="relative z-10 w-full max-w-md bg-ivory h-full shadow-2xl flex flex-col justify-between animate-fade-up">
+              <div class="p-6 border-b border-beige flex items-center justify-between">
+                <div>
+                  <h2 class="font-serif text-2xl text-forest">Saved Rituals</h2>
+                  <p class="text-xs text-charcoal/60">${wishedProducts.length} saved item${wishedProducts.length === 1 ? '' : 's'}</p>
+                </div>
+                <button onclick="ui.wishlistOpen = false; render();" class="p-2 rounded-full hover:bg-beige/60 text-charcoal">${ICONS.close}</button>
+              </div>
+
+              <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                ${wishedProducts.length === 0 ? `
+                  <div class="text-center py-16">
+                    <p class="font-serif text-2xl text-forest mb-2">No saved items yet</p>
+                    <p class="text-xs text-charcoal/60">Tap the heart icon on any formulation to curate your personal wishlist.</p>
+                  </div>
+                ` : wishedProducts.map(prod => `
+                  <div class="flex gap-4 p-3.5 rounded-2xl bg-white border border-beige">
+                    <img src="${prod.images[0] || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${prod.name}" class="w-16 h-20 rounded-xl object-cover bg-beige" />
+                    <div class="flex-1 min-w-0">
+                      <h3 class="font-serif text-lg text-forest truncate">${prod.name}</h3>
+                      <p class="text-xs font-semibold text-forest mb-2.5">${formatINR(prod.price)}</p>
+                      <div class="flex gap-2">
+                        <button onclick="ui.wishlistOpen = false; addToCart('${prod.id}');" class="px-3.5 py-1.5 rounded-lg bg-forest text-ivory text-[11px] uppercase tracking-wider">Move to Bag</button>
+                        <button onclick="toggleWishlist('${prod.id}')" class="px-2.5 py-1.5 text-xs text-charcoal/55 hover:text-red-700">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      // 3. Quick View Modal
+      if (ui.quickViewProductId) {
+        const prod = store.products.find(p => p.id === ui.quickViewProductId);
+        if (prod) {
+          html += `
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div onclick="ui.quickViewProductId = null; render();" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+              <div class="relative z-10 w-full max-w-3xl bg-ivory rounded-3xl overflow-hidden shadow-2xl border border-beige grid grid-cols-1 md:grid-cols-2 animate-fade-up">
+                <button onclick="ui.quickViewProductId = null; render();" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-ivory/90 flex items-center justify-center text-charcoal hover:text-forest shadow">
+                  ${ICONS.close}
+                </button>
+                <div class="aspect-square md:aspect-auto bg-beige">
+                  <img src="${prod.images[0] || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${prod.name}" class="w-full h-full object-cover" />
+                </div>
+                <div class="p-7 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <span class="text-[11px] tracking-[0.2em] uppercase text-gold-dark font-semibold">${prod.category} • Demo Item</span>
+                    <h2 class="font-serif text-3xl text-forest mt-1 mb-2">${prod.name}</h2>
+                    <p class="text-xl font-semibold text-forest mb-4">${formatINR(prod.price)}</p>
+                    <p class="text-xs sm:text-sm text-charcoal/75 leading-relaxed mb-6">${prod.description}</p>
+                  </div>
+                  <div class="space-y-2.5">
+                    <button onclick="ui.quickViewProductId = null; addToCart('${prod.id}');" class="w-full py-3.5 rounded-full bg-forest text-ivory text-xs font-medium tracking-[0.18em] uppercase hover:bg-forest-dark transition">
+                      Add to Bag
+                    </button>
+                    <button onclick="ui.quickViewProductId = null; navigate('product', { productId: '${prod.id}' });" class="w-full py-3 rounded-full border border-forest text-forest text-xs font-medium tracking-[0.18em] uppercase hover:bg-forest hover:text-ivory transition">
+                      View Full Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 4. Global Search Modal
+      if (ui.searchOpen) {
+        const q = ui.searchQuery.trim().toLowerCase();
+        const matches = q ? store.products.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) : store.products.slice(0, 4);
+        html += `
+          <div class="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4">
+            <div onclick="ui.searchOpen = false; render();" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+            <div class="relative z-10 w-full max-w-2xl bg-ivory rounded-3xl p-6 sm:p-8 shadow-2xl border border-beige animate-fade-up">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs tracking-[0.2em] uppercase text-gold-dark font-medium">Search O2 ORGANICS</span>
+                <button onclick="ui.searchOpen = false; render();" class="p-1.5 rounded-full hover:bg-beige">${ICONS.close}</button>
+              </div>
+              <input
+                type="text"
+                id="global-search-input"
+                value="${ui.searchQuery}"
+                oninput="ui.searchQuery = this.value; render(); document.getElementById('global-search-input').focus(); document.getElementById('global-search-input').setSelectionRange(this.value.length, this.value.length);"
+                placeholder="Search haircare, facial elixir, body care..."
+                class="w-full px-5 py-4 rounded-2xl bg-white border border-beige text-base focus:outline-none focus:border-forest mb-6"
+              />
+              <div class="space-y-3 max-h-80 overflow-y-auto">
+                ${matches.map(p => `
+                  <div onclick="ui.searchOpen = false; navigate('product', { productId: '${p.id}' });" class="flex items-center gap-4 p-2.5 rounded-xl hover:bg-white cursor-pointer transition">
+                    <img src="${p.images[0] || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${p.name}" class="w-12 h-14 rounded-lg object-cover bg-beige" />
+                    <div class="flex-1 min-w-0">
+                      <p class="font-serif text-lg text-forest truncate">${p.name}</p>
+                      <p class="text-xs text-charcoal/60">${p.category}</p>
+                    </div>
+                    <span class="text-sm font-semibold text-forest">${formatINR(p.price)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. Policy Modal
+      if (ui.policyModal) {
+        html += `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div onclick="ui.policyModal = null; render();" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+            <div class="relative z-10 w-full max-w-lg bg-ivory rounded-3xl p-8 shadow-2xl border border-beige animate-fade-up">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-3xl text-forest">${ui.policyModal.title}</h3>
+                <button onclick="ui.policyModal = null; render();" class="p-1.5 rounded-full hover:bg-beige">${ICONS.close}</button>
+              </div>
+              <p class="text-sm text-charcoal/80 leading-relaxed mb-6">${ui.policyModal.content}</p>
+              <button onclick="ui.policyModal = null; render();" class="px-6 py-2.5 rounded-full bg-forest text-ivory text-xs uppercase tracking-[0.18em]">Close</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 6. Social Account Placeholder Modal
+      if (ui.socialModalOpen) {
+        html += `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div onclick="ui.socialModalOpen = false; render();" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+            <div class="relative z-10 w-full max-w-md bg-ivory rounded-3xl p-8 shadow-2xl border border-beige text-center animate-fade-up">
+              <span class="text-xs tracking-[0.22em] uppercase text-gold-dark font-semibold">Social Channel Placeholder</span>
+              <h3 class="font-serif text-3xl text-forest mt-2 mb-3">@o2organics.demo</h3>
+              <p class="text-sm text-charcoal/75 leading-relaxed mb-6">
+                Official Instagram and social community handles will be connected here once O2 ORGANICS launches its live social profiles.
+              </p>
+              <button onclick="ui.socialModalOpen = false; render();" class="px-7 py-3 rounded-full bg-forest text-ivory text-xs uppercase tracking-[0.18em]">Return to Storefront</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 7. Secure Admin Passcode Gate Modal (Hidden from public navigation)
+      if (ui.adminLoginModalOpen) {
+        html += `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div onclick="ui.adminLoginModalOpen = false; render();" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-sm"></div>
+            <form onsubmit="handleAdminLogin(event)" class="relative z-10 w-full max-w-sm bg-ivory rounded-3xl p-8 shadow-2xl border border-gold/40 text-center space-y-5 animate-fade-up">
+              <div>
+                <span class="text-[10px] tracking-[0.24em] uppercase text-gold-dark font-semibold">Authorized Personnel Only</span>
+                <h3 class="font-serif text-3xl text-forest mt-1">O2 ORGANICS Admin</h3>
+              </div>
+              <p class="text-xs text-charcoal/70">
+                Enter the secure staff passcode to access inventory, order fulfillment, and storefront CMS controls.
+                <br/><span class="text-forest font-medium">(Client Demo Passcode: 2026)</span>
+              </p>
+              <input
+                type="password"
+                id="admin-pin-input"
+                required
+                placeholder="Enter Passcode"
+                class="w-full px-4 py-3 rounded-xl bg-white border border-beige text-center tracking-[0.3em] text-base focus:outline-none focus:border-forest"
+              />
+              <div class="flex gap-2">
+                <button type="button" onclick="ui.adminLoginModalOpen = false; render();" class="flex-1 py-3 rounded-xl border border-beige text-xs uppercase tracking-wider">Cancel</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-forest text-ivory text-xs font-medium uppercase tracking-wider">Authenticate</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    // ============================================================================
+    // 8. SEPARATE SECURE ADMIN DASHBOARD (REAL DATABASE-DRIVEN ANALYTICS & CRUD)
+    // ============================================================================
+    function openAdminPortal() {
+      if (ui.adminAuthenticated) {
+        navigate('admin');
+      } else {
+        ui.adminLoginModalOpen = true;
+        render();
+        setTimeout(() => document.getElementById('admin-pin-input')?.focus(), 50);
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-pin-input')?.value;
+      if (val === ADMIN_PASSCODE) {
+        ui.adminAuthenticated = true;
+        sessionStorage.setItem('o2_admin_auth', 'true');
+        ui.adminLoginModalOpen = false;
+        showToast('Authenticated into O2 ORGANICS Admin Portal.');
+        navigate('admin');
+      } else {
+        showToast('Invalid staff passcode. Use 2026 for demonstration access.', 'error');
+      }
+    }
+
+    function renderAdminDashboard() {
+      if (!ui.adminAuthenticated) {
+        return `
+          <div class="min-h-screen bg-forest-dark text-ivory flex items-center justify-center p-6">
+            <form onsubmit="handleAdminLogin(event)" class="w-full max-w-md bg-ivory text-charcoal rounded-3xl p-8 sm:p-10 shadow-2xl space-y-5 text-center">
+              ${renderLogo(false, 'md')}
+              <div class="pt-2">
+                <span class="text-[11px] tracking-[0.22em] uppercase text-gold-dark font-semibold">Restricted Staff Portal</span>
+                <h1 class="font-serif text-3xl text-forest mt-1">Admin Authentication</h1>
+              </div>
+              <p class="text-xs text-charcoal/70">
+                This portal is isolated from public storefront navigation. Enter demo passcode <strong>2026</strong> to continue.
+              </p>
+              <input type="password" id="admin-pin-input" required placeholder="••••" class="w-full px-4 py-3.5 rounded-xl bg-white border border-beige text-center tracking-[0.35em] text-lg focus:outline-none focus:border-forest" />
+              <div class="flex gap-3">
+                <button type="button" onclick="navigate('home')" class="flex-1 py-3.5 rounded-xl border border-beige text-xs uppercase tracking-wider">Storefront</button>
+                <button type="submit" class="flex-1 py-3.5 rounded-xl bg-forest text-ivory text-xs font-semibold uppercase tracking-wider">Unlock</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+
+      // Real Database-Driven Analytics Calculations (Zero Fabricated Numbers)
+      const totalOrders = store.orders.length;
+      const totalRevenue = store.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const totalProducts = store.products.length;
+      const uniqueCustomersMap = {};
+      store.orders.forEach(o => {
+        const key = o.customer.email.toLowerCase();
+        if (!uniqueCustomersMap[key]) {
+          uniqueCustomersMap[key] = { ...o.customer, orderCount: 0, totalSpent: 0 };
+        }
+        uniqueCustomersMap[key].orderCount += 1;
+        uniqueCustomersMap[key].totalSpent += Number(o.total || 0);
+      });
+      const customersList = Object.values(uniqueCustomersMap);
+      const pendingReviewsCount = store.reviews.filter(r => r.status === 'pending').length;
+
+      const tabs = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'products', label: `Products (${totalProducts})` },
+        { id: 'orders', label: `Orders (${totalOrders})` },
+        { id: 'customers', label: `Customers (${customersList.length})` },
+        { id: 'discounts', label: 'Discounts' },
+        { id: 'reviews', label: `Reviews ${pendingReviewsCount > 0 ? `(${pendingReviewsCount})` : ''}` },
+        { id: 'cms', label: 'Site Content' },
+      ];
+
+      return `
+        <div class="min-h-screen bg-ivory flex flex-col lg:flex-row">
+          <!-- Admin Sidebar -->
+          <aside class="w-full lg:w-68 bg-forest-dark text-ivory flex flex-col justify-between p-6 shrink-0">
+            <div>
+              <div class="pb-6 border-b border-ivory/10">
+                ${renderLogo(true, 'md')}
+                <span class="block text-[10px] tracking-[0.22em] uppercase text-gold-light mt-2">Management Console</span>
+              </div>
+
+              <nav class="mt-6 flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+                ${tabs.map(t => `
+                  <button
+                    onclick="ui.adminTab = '${t.id}'; ui.editingProduct = null; render();"
+                    class="px-4 py-3 rounded-xl text-left text-xs tracking-[0.14em] uppercase font-medium whitespace-nowrap transition ${
+                      ui.adminTab === t.id
+                        ? 'bg-gold text-forest-dark font-semibold'
+                        : 'text-ivory/75 hover:bg-ivory/10 hover:text-ivory'
+                    }"
+                  >
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </nav>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-ivory/10 space-y-2.5">
+              <button onclick="navigate('home')" class="w-full py-3 px-4 rounded-xl bg-ivory/10 hover:bg-ivory/20 text-ivory text-xs tracking-[0.14em] uppercase transition">
+                ← Return to Storefront
+              </button>
+              <button onclick="sessionStorage.removeItem('o2_admin_auth'); ui.adminAuthenticated = false; navigate('home');" class="w-full py-2 text-[11px] text-ivory/50 hover:text-ivory">
+                Lock & Sign Out
+              </button>
+            </div>
+          </aside>
+
+          <!-- Admin Main Content Area -->
+          <main class="flex-1 p-6 sm:p-10 max-w-6xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-beige">
+              <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-gold-dark font-medium">Live Database-Driven Portal</p>
+                <h1 class="font-serif text-3xl sm:text-4xl text-forest capitalize">${ui.adminTab.replace('-', ' ')}</h1>
+              </div>
+              <button onclick="resetDemoDatabase()" class="px-4 py-2 rounded-xl border border-beige bg-white text-xs text-charcoal/70 hover:border-red-400 hover:text-red-700 transition">
+                Reset Demo Data
+              </button>
+            </div>
+
+            ${ui.adminTab === 'overview' ? renderAdminOverview(totalOrders, totalRevenue, totalProducts, customersList.length, pendingReviewsCount) : ''}
+            ${ui.adminTab === 'products' ? renderAdminProducts() : ''}
+            ${ui.adminTab === 'orders' ? renderAdminOrders() : ''}
+            ${ui.adminTab === 'customers' ? renderAdminCustomers(customersList) : ''}
+            ${ui.adminTab === 'discounts' ? renderAdminDiscounts() : ''}
+            ${ui.adminTab === 'reviews' ? renderAdminReviews() : ''}
+            ${ui.adminTab === 'cms' ? renderAdminCMS() : ''}
+          </main>
+        </div>
+      `;
+    }
+
+    function resetDemoDatabase() {
+      store = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveStore();
+      showToast('Demonstration database restored to clean initial seed state.');
+      render();
+    }
+
+    // Admin Tab 1: Overview (100% Real Store Metrics)
+    function renderAdminOverview(totalOrders, totalRevenue, totalProducts, totalCustomers, pendingReviews) {
+      return `
+        <div class="space-y-8 animate-fade-up">
+          <div class="p-4 rounded-2xl bg-beige/50 border border-beige text-xs text-charcoal/80">
+            <strong>Integrity Notice:</strong> All figures below reflect actual order records and product entries stored in the application database. Place an order on the storefront to see revenue and order metrics update in real time.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="p-6 rounded-2xl bg-white border border-beige">
+              <span class="text-xs uppercase tracking-[0.16em] text-charcoal/55">Total Orders</span>
+              <p class="font-serif text-4xl text-forest mt-2">${totalOrders}</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border border-beige">
+              <span class="text-xs uppercase tracking-[0.16em] text-charcoal/55">Recorded Revenue</span>
+              <p class="font-serif text-4xl text-forest mt-2">${formatINR(totalRevenue)}</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border border-beige">
+              <span class="text-xs uppercase tracking-[0.16em] text-charcoal/55">Active Products</span>
+              <p class="font-serif text-4xl text-forest mt-2">${totalProducts}</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border border-beige">
+              <span class="text-xs uppercase tracking-[0.16em] text-charcoal/55">Customers / Pending Reviews</span>
+              <p class="font-serif text-4xl text-forest mt-2">${totalCustomers} <span class="text-lg text-gold-dark">/ ${pendingReviews}</span></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl bg-white border border-beige">
+              <h3 class="font-serif text-2xl text-forest mb-4">Recent Customer Orders</h3>
+              ${store.orders.length === 0 ? `
+                <p class="text-xs text-charcoal/60 py-6">No customer orders recorded yet. Complete a demonstration checkout on the storefront to populate this ledger.</p>
+              ` : `
+                <div class="space-y-3">
+                  ${store.orders.slice(0, 5).map(o => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-ivory text-xs">
+                      <div>
+                        <strong class="text-forest">${o.id}</strong> — ${o.customer.name}
+                        <span class="block text-charcoal/55">${o.createdAt}</span>
+                      </div>
+                      <div class="text-right">
+                        <span class="font-semibold text-forest block">${formatINR(o.total)}</span>
+                        <span class="text-[11px] text-gold-dark">${o.status}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-beige">
+              <h3 class="font-serif text-2xl text-forest mb-4">Inventory Snapshot</h3>
+              <div class="space-y-2.5 max-h-64 overflow-y-auto">
+                ${store.products.map(p => `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-ivory text-xs">
+                    <span class="font-medium text-forest truncate pr-2">${p.name}</span>
+                    <span class="px-2.5 py-0.5 rounded-full ${p.stock < 10 ? 'bg-red-100 text-red-800' : 'bg-forest/10 text-forest'} font-medium whitespace-nowrap">
+                      ${p.stock} in stock
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Admin Tab 2: Full Product Management (Add, Edit, Delete, Upload Image via FileReader)
+    function renderAdminProducts() {
+      if (ui.editingProduct) {
+        const isNew = ui.editingProduct === 'new';
+        const p = isNew ? {
+          name: '', category: 'Skincare', price: 1500, compareAtPrice: '', stock: 25,
+          shortDesc: '', description: '', usage: '', bestseller: false,
+          images: [CURATED_IMAGES.p1], variants: [{ label: '50 ml', priceDelta: 0 }],
+        } : ui.editingProduct;
+
+        return `
+          <form onsubmit="saveAdminProduct(event, '${isNew ? 'new' : p.id}')" class="p-6 sm:p-8 rounded-2xl bg-white border border-beige space-y-5 max-w-3xl animate-fade-up">
+            <div class="flex items-center justify-between">
+              <h2 class="font-serif text-3xl text-forest">${isNew ? 'Add New Formulation' : 'Edit Formulation'}</h2>
+              <button type="button" onclick="ui.editingProduct = null; render();" class="text-xs uppercase tracking-wider text-charcoal/60 hover:text-forest">Cancel</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Product Title *</label>
+                <input type="text" id="adm-p-name" required value="${p.name}" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Category *</label>
+                <select id="adm-p-cat" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm">
+                  <option value="Haircare" ${p.category === 'Haircare' ? 'selected' : ''}>Haircare</option>
+                  <option value="Skincare" ${p.category === 'Skincare' ? 'selected' : ''}>Skincare</option>
+                  <option value="Body Care" ${p.category === 'Body Care' ? 'selected' : ''}>Body Care</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Price (INR ₹) *</label>
+                <input type="number" id="adm-p-price" required min="1" value="${p.price}" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Original Price (Optional)</label>
+                <input type="number" id="adm-p-compare" value="${p.compareAtPrice || ''}" placeholder="e.g., 1999" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Inventory Stock *</label>
+                <input type="number" id="adm-p-stock" required min="0" value="${p.stock}" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Image URL</label>
+                <input type="text" id="adm-p-img" value="${p.images[0] || ''}" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Or Upload Product Image</label>
+                <input type="file" accept="image/*" onchange="handleAdminImageUpload(event)" class="w-full text-xs py-2" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Short Card Subtitle *</label>
+              <input type="text" id="adm-p-short" required value="${p.shortDesc}" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Full Description *</label>
+              <textarea id="adm-p-desc" rows="3" required class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm">${p.description}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1">Ritual & Usage Instructions</label>
+              <input type="text" id="adm-p-usage" value="${p.usage || ''}" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-beige text-sm" />
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-forest cursor-pointer">
+              <input type="checkbox" id="adm-p-best" ${p.bestseller ? 'checked' : ''} class="accent-forest" />
+              <span>Feature in Homepage Bestsellers Showcase</span>
+            </label>
+
+            <div class="pt-3 flex gap-3">
+              <button type="submit" class="px-7 py-3 rounded-full bg-forest text-ivory text-xs uppercase tracking-[0.18em] font-medium">Save Formulation</button>
+              <button type="button" onclick="ui.editingProduct = null; render();" class="px-6 py-3 rounded-full border border-beige text-xs uppercase tracking-wider">Cancel</button>
+            </div>
+          </form>
+        `;
+      }
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="flex justify-between items-center">
+            <p class="text-xs text-charcoal/70">Add, edit, price, or remove products. Updates appear immediately on the live storefront.</p>
+            <button onclick="ui.editingProduct = 'new'; render();" class="px-5 py-2.5 rounded-full bg-forest text-ivory text-xs uppercase tracking-[0.16em] font-medium">
+              + Add New Product
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-beige overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-ivory border-b border-beige uppercase tracking-wider text-charcoal/65">
+                <tr>
+                  <th class="p-4">Product</th>
+                  <th class="p-4">Category</th>
+                  <th class="p-4">Price (INR)</th>
+                  <th class="p-4">Stock</th>
+                  <th class="p-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-beige/70">
+                ${store.products.map(p => `
+                  <tr>
+                    <td class="p-4 flex items-center gap-3">
+                      <img src="${p.images[0] || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" class="w-10 h-12 rounded-lg object-cover bg-beige" />
+                      <div>
+                        <strong class="text-forest text-sm block">${p.name}</strong>
+                        ${p.bestseller ? '<span class="text-[10px] text-gold-dark uppercase">★ Bestseller</span>' : ''}
+                      </div>
+                    </td>
+                    <td class="p-4">${p.category}</td>
+                    <td class="p-4 font-semibold text-forest">
+                      ${formatINR(p.price)}
+                      ${p.compareAtPrice ? `<span class="text-charcoal/40 line-through font-normal ml-1">${formatINR(p.compareAtPrice)}</span>` : ''}
+                    </td>
+                    <td class="p-4">${p.stock} units</td>
+                    <td class="p-4 text-right space-x-2">
+                      <button onclick='ui.editingProduct = ${JSON.stringify(p).replace(/'/g, "&#39;")}; render();' class="px-3 py-1.5 rounded-lg bg-ivory border border-beige hover:border-forest text-forest">Edit</button>
+                      <button onclick="deleteAdminProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const urlInput = document.getElementById('adm-p-img');
+        if (urlInput) urlInput.value = reader.result;
+        showToast('Product image loaded into editor.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAdminProduct(e, id) {
+      e.preventDefault();
+      const payload = {
+        id: id === 'new' ? 'prod-' + Date.now() : id,
+        name: document.getElementById('adm-p-name').value.trim(),
+        category: document.getElementById('adm-p-cat').value,
+        price: Number(document.getElementById('adm-p-price').value),
+        compareAtPrice: document.getElementById('adm-p-compare').value ? Number(document.getElementById('adm-p-compare').value) : null,
+        stock: Number(document.getElementById('adm-p-stock').value),
+        images: [document.getElementById('adm-p-img').value.trim() || CURATED_IMAGES.p1],
+        shortDesc: document.getElementById('adm-p-short').value.trim(),
+        description: document.getElementById('adm-p-desc').value.trim(),
+        usage: document.getElementById('adm-p-usage').value.trim(),
+        bestseller: document.getElementById('adm-p-best').checked,
+        variants: [{ label: 'Standard', priceDelta: 0 }],
+      };
+
+      if (id === 'new') {
+        store.products.unshift(payload);
+      } else {
+        const idx = store.products.findIndex(p => p.id === id);
+        if (idx > -1) {
+          payload.variants = store.products[idx].variants || payload.variants;
+          store.products[idx] = payload;
+        }
+      }
+      saveStore();
+      ui.editingProduct = null;
+      showToast('Product catalog updated successfully.');
+      render();
+    }
+
+    function deleteAdminProduct(id) {
+      store.products = store.products.filter(p => p.id !== id);
+      saveStore();
+      showToast('Product removed from catalog.');
+      render();
+    }
+
+    // Admin Tab 3: Order Management & Status Fulfillment
+    function renderAdminOrders() {
+      const statuses = ['Order Placed', 'Processing', 'Shipped', 'Delivered'];
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <p class="text-xs text-charcoal/70">Updating an order status immediately reflects in the customer-facing Order Tracking view.</p>
+
+          ${store.orders.length === 0 ? `
+            <div class="p-12 rounded-2xl bg-white border border-beige text-center">
+              <p class="font-serif text-2xl text-forest mb-1">No Orders Placed Yet</p>
+              <p class="text-xs text-charcoal/60">Visit the storefront, add items to the bag, and complete a demonstration order to manage it here.</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${store.orders.map(o => `
+                <div class="p-6 rounded-2xl bg-white border border-beige flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-3">
+                      <span class="font-serif text-2xl text-forest">${o.id}</span>
+                      <span class="text-xs text-charcoal/55">${o.createdAt}</span>
+                    </div>
+                    <p class="text-xs font-medium text-charcoal">${o.customer.name} • ${o.customer.phone} • ${o.customer.email}</p>
+                    <p class="text-xs text-charcoal/65">${o.customer.address}, ${o.customer.city}, ${o.customer.state} (${o.customer.pin})</p>
+                    <p class="text-xs text-forest pt-1">
+                      Items: ${o.items.map(i => `${i.name} × ${i.qty}`).join(', ')} — <strong>${formatINR(o.total)}</strong>
+                    </p>
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <label class="text-xs uppercase tracking-wider text-charcoal/60">Status:</label>
+                    <select
+                      onchange="updateOrderStatus('${o.id}', this.value)"
+                      class="px-4 py-2.5 rounded-xl bg-ivory border border-forest text-xs font-semibold text-forest"
+                    >
+                      ${statuses.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateOrderStatus(orderId, nextStatus) {
+      const order = store.orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = nextStatus;
+        saveStore();
+        showToast(`Order ${orderId} updated to "${nextStatus}".`);
+        render();
+      }
+    }
+
+    // Admin Tab 4: Customer Management
+    function renderAdminCustomers(customersList) {
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <p class="text-xs text-charcoal/70">Automatically compiled from actual placed orders in the storefront.</p>
+          ${customersList.length === 0 ? `
+            <div class="p-12 rounded-2xl bg-white border border-beige text-center">
+              <p class="font-serif text-2xl text-forest mb-1">No Customer Records Yet</p>
+              <p class="text-xs text-charcoal/60">Customer profiles appear automatically when orders are placed.</p>
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl border border-beige overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-ivory border-b border-beige uppercase tracking-wider text-charcoal/65">
+                  <tr>
+                    <th class="p-4">Customer</th>
+                    <th class="p-4">Contact</th>
+                    <th class="p-4">City</th>
+                    <th class="p-4">Orders</th>
+                    <th class="p-4 text-right">Total Value</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-beige/70">
+                  ${customersList.map(c => `
+                    <tr>
+                      <td class="p-4 font-semibold text-forest">${c.name}</td>
+                      <td class="p-4">${c.email}<br/><span class="text-charcoal/55">${c.phone}</span></td>
+                      <td class="p-4">${c.city}, ${c.state}</td>
+                      <td class="p-4">${c.orderCount}</td>
+                      <td class="p-4 text-right font-semibold text-forest">${formatINR(c.totalSpent)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Admin Tab 5: Discounts Management
+    function renderAdminDiscounts() {
+      return `
+        <div class="space-y-6 max-w-3xl animate-fade-up">
+          <form onsubmit="addAdminDiscount(event)" class="p-6 rounded-2xl bg-white border border-beige flex flex-col sm:flex-row gap-3">
+            <input type="text" id="disc-code" required placeholder="Code (e.g., LUXURY20)" class="px-4 py-2.5 rounded-xl bg-ivory border border-beige text-xs uppercase tracking-wider" />
+            <input type="number" id="disc-pct" required min="1" max="90" placeholder="Discount %" class="w-full sm:w-32 px-4 py-2.5 rounded-xl bg-ivory border border-beige text-xs" />
+            <input type="text" id="disc-desc" placeholder="Description" class="flex-1 px-4 py-2.5 rounded-xl bg-ivory border border-beige text-xs" />
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-forest text-ivory text-xs uppercase tracking-wider font-medium">Create</button>
+          </form>
+
+          <div class="space-y-3">
+            ${store.discounts.map((d, idx) => `
+              <div class="p-5 rounded-2xl bg-white border border-beige flex items-center justify-between gap-4">
+                <div>
+                  <span class="font-semibold text-forest tracking-wider text-sm">${d.code}</span>
+                  <span class="ml-2 px-2.5 py-0.5 rounded-full bg-gold/20 text-forest text-xs font-medium">${d.percent}% OFF</span>
+                  <p class="text-xs text-charcoal/60 mt-1">${d.description || 'Promotional privilege code'}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="store.discounts[${idx}].active = !store.discounts[${idx}].active; saveStore(); render();" class="px-3.5 py-1.5 rounded-lg text-xs ${d.active ? 'bg-forest text-ivory' : 'bg-beige text-charcoal/60'}">
+                    ${d.active ? 'Active' : 'Paused'}
+                  </button>
+                  <button onclick="store.discounts.splice(${idx}, 1); saveStore(); render();" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addAdminDiscount(e) {
+      e.preventDefault();
+      const code = document.getElementById('disc-code').value.trim().toUpperCase();
+      const percent = Number(document.getElementById('disc-pct').value);
+      const description = document.getElementById('disc-desc').value.trim();
+      store.discounts.unshift({ code, percent, active: true, description });
+      saveStore();
+      e.target.reset();
+      showToast(`Discount code ${code} activated.`);
+      render();
+    }
+
+    // Admin Tab 6: Customer Reviews Moderation
+    function renderAdminReviews() {
+      return `
+        <div class="space-y-6 max-w-4xl animate-fade-up">
+          <p class="text-xs text-charcoal/70">Approve or reject customer-submitted product reviews. Only approved reviews are visible publicly on Product Detail Pages.</p>
+
+          ${store.reviews.length === 0 ? `
+            <div class="p-12 rounded-2xl bg-white border border-beige text-center">
+              <p class="font-serif text-2xl text-forest mb-1">No Reviews Submitted Yet</p>
+              <p class="text-xs text-charcoal/60">Open any Product Detail Page on the storefront and submit a review to moderate it here.</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${store.reviews.map((r, idx) => {
+                const prod = store.products.find(p => p.id === r.productId);
+                return `
+                  <div class="p-6 rounded-2xl bg-white border border-beige flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="font-semibold text-sm text-forest">${r.author}</span>
+                        <span class="text-xs text-gold-dark">${'★'.repeat(r.rating)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-semibold ${
+                          r.status === 'approved' ? 'bg-forest/10 text-forest' : (r.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-gold/30 text-forest')
+                        }">${r.status}</span>
+                      </div>
+                      <p class="text-xs text-charcoal/55 mb-1.5">Product: <strong>${prod ? prod.name : r.productId}</strong> • ${r.date}</p>
+                      <p class="text-sm text-charcoal/85">"${r.comment}"</p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                      <button onclick="store.reviews[${idx}].status = 'approved'; saveStore(); showToast('Review approved and published.'); render();" class="px-4 py-2 rounded-xl bg-forest text-ivory text-xs uppercase tracking-wider">Approve</button>
+                      <button onclick="store.reviews[${idx}].status = 'rejected'; saveStore(); showToast('Review rejected.'); render();" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs uppercase tracking-wider">Reject</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Admin Tab 7: Website Content Management (CMS)
+    function renderAdminCMS() {
+      return `
+        <form onsubmit="saveAdminCMS(event)" class="p-6 sm:p-8 rounded-2xl bg-white border border-beige space-y-5 max-w-3xl animate-fade-up">
+          <p class="text-xs text-charcoal/70">Edit key storefront headlines and brand storytelling copy in real time.</p>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1.5">Top Announcement Bar Text</label>
+            <input type="text" id="cms-ann" value="${store.cms.announcement}" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1.5">Hero Main Headline</label>
+            <input type="text" id="cms-hero-h" value="${store.cms.heroHeadline}" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1.5">Hero Supporting Text</label>
+            <textarea id="cms-hero-sub" rows="2" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm">${store.cms.heroSubheadline}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1.5">Brand Story Section Heading</label>
+            <input type="text" id="cms-story-h" value="${store.cms.storyHeading}" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-charcoal/70 mb-1.5">Brand Story Narrative</label>
+            <textarea id="cms-story-b" rows="3" class="w-full px-4 py-3 rounded-xl bg-ivory border border-beige text-sm">${store.cms.storyBody}</textarea>
+          </div>
+
+          <button type="submit" class="px-8 py-3.5 rounded-full bg-forest text-ivory text-xs uppercase tracking-[0.2em] font-medium hover:bg-forest-dark transition">
+            Publish Content Changes
+          </button>
+        </form>
+      `;
+    }
+
+    function saveAdminCMS(e) {
+      e.preventDefault();
+      store.cms.announcement = document.getElementById('cms-ann').value.trim();
+      store.cms.heroHeadline = document.getElementById('cms-hero-h').value.trim();
+      store.cms.heroSubheadline = document.getElementById('cms-hero-sub').value.trim();
+      store.cms.storyHeading = document.getElementById('cms-story-h').value.trim();
+      store.cms.storyBody = document.getElementById('cms-story-b').value.trim();
+      saveStore();
+      showToast('Storefront content updated live.');
+      render();
+    }
+
+    // ============================================================================
+    // MAIN RENDER LOOP & KEYBOARD SHORTCUTS
+    // ============================================================================
+    function render() {
+      const appEl = document.getElementById('app');
+      const overlayEl = document.getElementById('overlay-root');
+      if (!appEl || !overlayEl) return;
+
+      if (ui.route === 'admin') {
+        appEl.innerHTML = renderAdminDashboard();
+        overlayEl.innerHTML = '';
+        return;
+      }
+
+      let mainContent = '';
+      switch (ui.route) {
+        case 'shop':
+          mainContent = renderShopView();
+          break;
+        case 'product':
+          mainContent = renderProductDetailView();
+          break;
+        case 'story':
+          mainContent = renderStoryView();
+          break;
+        case 'checkout':
+          mainContent = renderCheckoutView();
+          break;
+        case 'confirmation':
+          mainContent = renderConfirmationView();
+          break;
+        case 'tracking':
+          mainContent = renderTrackingView();
+          break;
+        case 'contact':
+          mainContent = renderContactView();
+          break;
+        case 'home':
+        default:
+          mainContent = renderHomeView();
+          break;
+      }
+
+      appEl.innerHTML = `
+        ${renderHeader()}
+        <main class="flex-1">${mainContent}</main>
+        ${renderFooter()}
+      `;
+
+      overlayEl.innerHTML = renderOverlays();
+    }
+
+    // Secret Keyboard Shortcut (Ctrl+Shift+A) & Hash Listener for Staff Admin Portal
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        openAdminPortal();
+      }
+      if (e.key === 'Escape') {
+        ui.cartOpen = false;
+        ui.wishlistOpen = false;
+        ui.searchOpen = false;
+        ui.quickViewProductId = null;
+        ui.policyModal = null;
+        ui.socialModalOpen = false;
+        ui.adminLoginModalOpen = false;
+        render();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#admin') {
+        openAdminPortal();
+      }
+    });
+
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
